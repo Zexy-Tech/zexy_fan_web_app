@@ -5,7 +5,7 @@ import { paymentService } from '@/services/payment';
 import { queryClient } from '@/lib/queryClient';
 import { useAuthContext } from '@/hooks/useAuth';
 import { mapMessageToConversationPreview } from '@/lib/message-conversations';
-import { subscribeToThread, subscribeToConversations } from '@/services/firebase-chat';
+import { subscribeToChatRelay } from '@/services/firebase-chat';
 import { ENV } from '@/constants/env';
 
 export function useConversations() {
@@ -23,12 +23,8 @@ export function useConversations() {
 
   useEffect(() => {
     if (!user?.id) return;
-    const unsub = subscribeToConversations(user.id, (realtimeConvos) => {
-      if (!realtimeConvos) return;
-      queryClient.setQueryData(
-        ['conversations', user.id],
-        realtimeConvos.map((m) => mapMessageToConversationPreview(m, user.id))
-      );
+    const unsub = subscribeToChatRelay(user.id, () => {
+      queryClient.invalidateQueries({ queryKey: ['conversations', user.id] });
     });
 
     return () => {
@@ -51,10 +47,8 @@ export function useMessageThread(creatorId: number) {
 
   useEffect(() => {
     if (!user?.id || !creatorId) return;
-    const unsub = subscribeToThread(user.id, creatorId, (realtimeMessages) => {
-      if (!realtimeMessages) return;
-      const visible = realtimeMessages.filter((m) => !m.is_deleted);
-      queryClient.setQueryData(['messages', 'thread', creatorId], visible);
+    const unsub = subscribeToChatRelay(user.id, () => {
+      queryClient.invalidateQueries({ queryKey: ['messages', 'thread', creatorId] });
     });
 
     return () => {
