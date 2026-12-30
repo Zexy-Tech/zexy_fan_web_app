@@ -10,10 +10,10 @@ import { Smartphone } from '@/components/ui/icons';
 
 export default function DesktopBlockPage() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-500/20 to-pink-500/20 flex items-center justify-center p-4">
-      <Card className="max-w-md w-full">
+    <div className="min-h-screen bg-[radial-gradient(circle_at_10%_0%,#00d0ff,transparent_45%),radial-gradient(circle_at_85%_90%,#00a2ff,transparent_40%),linear-gradient(135deg,#0a84ff,#0057ff_45%,#04218a)] flex items-center justify-center p-4">
+      <Card className="max-w-md w-full border-0 shadow-2xl">
         <CardHeader className="text-center">
-          <div className="mx-auto mb-4 size-16 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center">
+          <div className="mx-auto mb-4 size-16 rounded-full bg-gradient-to-br from-[#00c8ff] to-[#0057ff] flex items-center justify-center">
             <Smartphone className="size-8 text-white" />
           </div>
           <CardTitle className="text-lg">Mobile Only</CardTitle>
