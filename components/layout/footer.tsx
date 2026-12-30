@@ -54,8 +54,6 @@ export function Footer() {
               >
                 Terms
               </a>
-              <span>|</span>
-              <span className="cursor-default">Report</span>
             </div>
           </div>
         </div>

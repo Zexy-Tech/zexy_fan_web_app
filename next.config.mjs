@@ -2,6 +2,7 @@ const api = new URL(process.env.NEXT_PUBLIC_API_BASE_URL || 'https://api.zexy.li
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  allowedDevOrigins: ['192.168.*.*'], // phones on the same Wi-Fi during development
   async redirects() {
     return [
       { source: '/feed', destination: '/creators', permanent: false },
@@ -19,6 +20,8 @@ const nextConfig = {
     formats: ['image/avif', 'image/webp'],
     // Optimized variants are keyed by URL; media files never change in place, so cache for a day.
     minimumCacheTTL: 86400,
+    // The local API is on a private address, which Next refuses to fetch images from by default
+    dangerouslyAllowLocalIP: process.env.NODE_ENV !== 'production',
     // Only our own API and Google profile photos: an open list lets anyone use this server to resize any image
     remotePatterns: [
       { protocol: api.protocol.slice(0, -1), hostname: api.hostname, port: api.port },

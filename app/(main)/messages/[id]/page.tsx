@@ -4,7 +4,7 @@ import { LIMITS, clean, url } from '@/lib/validation/fields';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { toast } from '@/lib/toast';
-import { ArrowLeft, MoreVertical, Send, Smile, Trash2, Loader2, MessageCircle, IndianRupee, Eraser } from '@/components/ui/icons';
+import { ArrowLeft, MoreVertical, Send, Smile, Trash2, Loader2, MessageCircle, IndianRupee, Eraser, Flag } from '@/components/ui/icons';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import dynamic from 'next/dynamic';
@@ -16,6 +16,7 @@ import { useTheme } from '@/hooks/useTheme';
 import { Watermark } from '@/components/SecurityShield';
 import { getMediaUrl, cn } from '@/lib/utils';
 import { messageService, Message } from '@/services/messages';
+import { ReportDialog } from '@/components/report-dialog';
 import { ReplyQuote } from '@/components/messages/reply-quote';
 import { fromUserCode } from '@/lib/userCode';
 import { PAYMENTS_ENABLED } from '@/lib/features';
@@ -143,6 +144,7 @@ export default function MessageThreadPage() {
   const [draft, setDraft] = useState('');
   const [hoveredMessageId, setHoveredMessageId] = useState<number | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [reporting, setReporting] = useState(false);
   const [confirming, setConfirming] = useState<'clear' | 'delete' | null>(null);
   const [showEmoji, setShowEmoji] = useState(false);
   const [previewImageUrl, setPreviewImageUrl] = useState<string | null>(null);
@@ -372,6 +374,17 @@ export default function MessageThreadPage() {
                   <Trash2 className="size-4 shrink-0" aria-hidden />
                   Delete from Messages
                 </button>
+                <button
+                  type="button"
+                  className="flex w-full items-center gap-2 rounded-full px-3 py-2 text-left text-sm text-foreground hover:bg-muted"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    setReporting(true);
+                  }}
+                >
+                  <Flag className="size-4 shrink-0" aria-hidden />
+                  Report account
+                </button>
               </div>
             )}
           </div>
@@ -526,6 +539,13 @@ export default function MessageThreadPage() {
           </Button>
         </div>
       </div>
+
+      {reporting && (
+        <ReportDialog
+          target={{ target_type: 'user', target_id: id }}
+          onClose={() => setReporting(false)}
+        />
+      )}
 
       {confirming && (
         <dialog

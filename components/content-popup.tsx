@@ -8,6 +8,7 @@ import { cn, formatCurrency } from '@/lib/utils';
 import { contentEngagementService } from '@/services/contentEngagement';
 import { VideoPlayer } from '@/components/content/video-player';
 import { PhotoRow } from '@/components/content/photo-row';
+import { ReportButton } from '@/components/report-button';
 import { PAYMENTS_ENABLED } from '@/lib/features';
 
 export interface ContentPopupProps {
@@ -325,6 +326,15 @@ export function ContentPopup({
                 />
               </Button>
             </div>
+
+            {contentId && !isProduct ? (
+              <ReportButton
+                key={contentId}
+                target={{ target_type: 'content', target_id: contentId }}
+                label="Report post"
+                className="flex items-center gap-1.5 self-start px-4 pb-3 text-xs text-zinc-400 hover:text-white"
+              />
+            ) : null}
 
             {showPostDetails ? (
               <div className="space-y-2 border-t border-white/10 px-4 pb-3 pt-2">

@@ -21,6 +21,7 @@ import { cn, formatCurrency, getMediaUrl, imageUrls, isPublicMedia } from '@/lib
 import { isCreatorMemberForFan } from '@/lib/creatorMembership';
 import { queryClient } from '@/lib/queryClient';
 import { Card, CardContent } from '@/components/ui/card';
+import { ReportButton } from '@/components/report-button';
 import { useActionButton } from '@/hooks/useActionButton';
 import { Watermark } from '@/components/SecurityShield';
 import dynamic from 'next/dynamic';
@@ -475,6 +476,14 @@ export function LinkMeCreatorProfile({ username }: LinkMeCreatorProfileProps) {
             isLoading={contentLoading || productsLoading}
           />
         </div>
+      </div>
+
+      <div className="flex justify-center pb-8 pt-4">
+        <ReportButton
+          target={{ target_type: 'user', target_id: creator.id }}
+          label="Report this account"
+          className="flex items-center gap-1.5 px-3 py-2 text-xs text-zinc-500 hover:text-white"
+        />
       </div>
 
       <SignupModal open={isLoginOpen} onClose={() => setIsLoginOpen(false)} />
