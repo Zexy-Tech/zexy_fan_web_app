@@ -19,7 +19,6 @@ export const LIMITS = {
   age: { min: 18, max: 100 },
   utrDigits: 12,
   mobileDigits: 10,
-  codeDigits: 4, // OTP / PIN
 } as const;
 
 const PATTERNS = {
@@ -32,7 +31,6 @@ const PATTERNS = {
   mobile: /^[6-9]\d{9}$/,
   /** Place names: letters, with single space / dot / hyphen between parts ("Navi Mumbai", "St. Thomas"). */
   place: /^[A-Za-z]+(?:[ .-]{1,2}[A-Za-z]+)*\.?$/,
-  code: /^\d{4}$/,
   utr: /^\d{12}$/,
   date: /^\d{4}-\d{2}-\d{2}$/,
 } as const;
@@ -69,7 +67,6 @@ export const clean = {
   /** Free text (chat, notes): strip control chars, cap length; content itself is free-form. */
   text: (v: string, max: number = LIMITS.message.max) =>
     v.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').slice(0, max),
-  code: (v: string) => v.replace(/\D/g, '').slice(0, 1), // one OTP/PIN box
   amount: (v: string) => v.replace(/\D/g, '').replace(/^0+/, '').slice(0, String(LIMITS.tip.max).length),
   utr: (v: string) => v.replace(/\D/g, '').slice(0, LIMITS.utrDigits),
 };
@@ -121,9 +118,6 @@ export const check = {
     if (age < LIMITS.age.min) return `You must be at least ${LIMITS.age.min} years old`;
     if (age > LIMITS.age.max) return 'Enter a valid date of birth';
     return null;
-  },
-  code(v: string, label = 'Code'): string | null {
-    return PATTERNS.code.test(v) ? null : `Enter the 4-digit ${label}`;
   },
   message(v: string, max: number = LIMITS.message.max): string | null {
     const s = v.trim();

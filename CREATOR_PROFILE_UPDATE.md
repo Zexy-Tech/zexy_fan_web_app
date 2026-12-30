@@ -183,8 +183,7 @@ const publicContent = content?.filter((item) => item.visibility === 'public') ||
    ```
 
 2. **Login**:
-   - Mobile: Any number
-   - OTP: Any 4 digits
+   - Continue with Google
 
 3. **Navigate to feed**:
    - Click on any creator's name/avatar

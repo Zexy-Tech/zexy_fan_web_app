@@ -72,43 +72,6 @@ export interface DeleteProfileResponse {
   can_cancel?: boolean;
 }
 
-export interface MobileChangeRequest {
-  new_mobile: string;
-}
-
-export interface MobileVerifyRequest {
-  new_mobile: string;
-  otp: string;
-}
-
-export interface MobileChangeResponse {
-  status: string;
-  message: string;
-  otp?: string;
-}
-
-export interface MobileVerifyResponse {
-  status: string;
-  message: string;
-  new_mobile: string;
-}
-
-export interface VerifyCurrentMobileSendRequest {
-  mobile?: string;
-}
-
-export interface VerifyCurrentMobileVerifyRequest {
-  mobile?: string;
-  otp: string;
-}
-
-export interface VerifyCurrentMobileResponse {
-  status: string;
-  message: string;
-  otp?: string;
-  is_verified?: boolean;
-}
-
 export const commonProfileService = {
   getProfile: async (): Promise<FanCommonProfile> => {
     if (ENV.IS_MOCK) {
@@ -206,84 +169,5 @@ export const commonProfileService = {
       scheduled_deletion_date: result?.scheduled_deletion_date,
       can_cancel: result?.can_cancel ?? false,
     };
-  },
-
-  requestMobileChange: async (payload: MobileChangeRequest): Promise<MobileChangeResponse> => {
-    if (ENV.IS_MOCK) {
-      await sleep(500);
-      return {
-        status: 'success',
-        message: `OTP sent to ${payload.new_mobile}`,
-        otp: '1234',
-      };
-    }
-
-    const response = await apiClient.post<{ success: boolean; data: MobileChangeResponse }>(
-      '/api/v1/common/profile/mobile/change/request',
-      payload
-    );
-    return response.data?.data || (response.data as unknown as MobileChangeResponse);
-  },
-
-  verifyMobileChange: async (payload: MobileVerifyRequest): Promise<MobileVerifyResponse> => {
-    if (ENV.IS_MOCK) {
-      await sleep(500);
-      if (payload.otp !== '1234') {
-        throw new Error('Invalid OTP. Use 1234 for testing.');
-      }
-      MOCK_FAN_PROFILE.mobile = payload.new_mobile;
-      return {
-        status: 'success',
-        message: 'Mobile number updated successfully',
-        new_mobile: payload.new_mobile,
-      };
-    }
-
-    const response = await apiClient.post<{ success: boolean; data: MobileVerifyResponse }>(
-      '/api/v1/common/profile/mobile/change/verify',
-      payload
-    );
-    return response.data?.data || (response.data as unknown as MobileVerifyResponse);
-  },
-
-  sendCurrentMobileOtp: async (
-    payload?: VerifyCurrentMobileSendRequest
-  ): Promise<VerifyCurrentMobileResponse> => {
-    if (ENV.IS_MOCK) {
-      await sleep(500);
-      return {
-        status: 'success',
-        message: 'OTP sent to your current mobile number',
-        otp: '1234',
-      };
-    }
-
-    const response = await apiClient.post<{ success: boolean; data: VerifyCurrentMobileResponse }>(
-      '/api/v1/common/profile/verify-mobile/send-otp',
-      payload ?? {}
-    );
-    return response.data?.data || (response.data as unknown as VerifyCurrentMobileResponse);
-  },
-
-  verifyCurrentMobileOtp: async (
-    payload: VerifyCurrentMobileVerifyRequest
-  ): Promise<VerifyCurrentMobileResponse> => {
-    if (ENV.IS_MOCK) {
-      await sleep(500);
-      if (payload.otp !== '1234') {
-        throw new Error('Invalid OTP. Use 1234 for testing.');
-      }
-      return {
-        status: 'success',
-        message: 'Current mobile verified successfully',
-        is_verified: true,
-      };
-    }
-
-    const response = await apiClient.post<{ success: boolean; data: VerifyCurrentMobileResponse }>(
-      '/api/v1/common/profile/verify-mobile/verify-otp',
-      payload
-    );
-    return response.data?.data || (response.data as unknown as VerifyCurrentMobileResponse);
   },
 };

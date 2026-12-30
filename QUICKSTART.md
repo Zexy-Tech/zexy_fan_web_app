@@ -41,9 +41,7 @@ Open [http://localhost:3000](http://localhost:3000) 🎉
 ## 🎮 Try It Out
 
 ### Login
-1. Enter any mobile number (e.g., `9876543210`)
-2. Enter any 4-digit OTP (e.g., `1234`)
-3. Click "Verify OTP"
+1. Click "Continue with Google"
 
 **You're in!** 🎉
 
@@ -110,7 +108,6 @@ Open [http://localhost:3000](http://localhost:3000) 🎉
 ### Mock Mode (Default)
 - All API calls are simulated
 - Realistic delays (600-1200ms)
-- Any OTP works (4 digits)
 - Payments auto-succeed after 2s
 
 ### Hot Reload

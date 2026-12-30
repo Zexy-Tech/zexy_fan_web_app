@@ -9,7 +9,7 @@ export const lato = Lato({
   display: 'swap',
 });
 
-// Black (900) appears on only a few screens (login/PIN headings, billing totals). next/font preloads
+// Black (900) appears on only a few screens (login headings, billing totals). next/font preloads
 // every weight it declares, which made browsers warn "preloaded but not used" on all other pages, so it
 // lives in its own family that downloads only when a `font-black` element renders (see globals.css).
 export const latoBlack = Lato({

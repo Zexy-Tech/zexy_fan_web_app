@@ -90,7 +90,6 @@ export function MandatoryProfileGuard({ children }: { children: React.ReactNode 
         city: city.trim(),
         date_of_birth: dob,
         gender,
-        pin: '1234',
       };
 
       saveMockUser(updatedUser);

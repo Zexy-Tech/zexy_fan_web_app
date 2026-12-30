@@ -1,4 +1,4 @@
-/** Return 10-digit Indian mobile (no country code) or null if not usable for OTP. */
+/** Return 10-digit Indian mobile (no country code) or null if invalid. */
 export function normalizeToIndianMobileTen(raw: string | null | undefined): string | null {
   if (!raw) return null;
   const d = raw.replace(/\D/g, '');

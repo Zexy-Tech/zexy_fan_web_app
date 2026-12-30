@@ -50,7 +50,7 @@ All phases completed successfully:
 ### Core Features (Previously Implemented)
 
 1. **Auth Flow** ✅
-   - OTP login (phone → OTP → token storage)
+   - Google login (ID token → API tokens → storage)
    - Protected routes
    - Session management
 

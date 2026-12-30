@@ -10,7 +10,6 @@ export interface User {
   role: 'fan' | 'creator' | 'admin';
   has_completed_onboarding: boolean;
   onboarding_step?: number;
-  is_mobile_verified?: boolean;
   email?: string | null;
   city?: string | null;
   date_of_birth?: string | null;

@@ -1,7 +1,6 @@
 import { User } from '@/store/slices/authSlice';
 
 export interface MockRegisteredUser extends User {
-  pin: string;
   email?: string | null;
   city: string | null;
   date_of_birth: string | null;
@@ -17,7 +16,6 @@ const DEFAULT_MOCK_USERS: MockRegisteredUser[] = [
     avatar: null,
     role: 'fan',
     has_completed_onboarding: true,
-    pin: '1234',
     city: 'Mumbai',
     date_of_birth: '1995-08-20',
     gender: 'male',
@@ -31,7 +29,6 @@ const DEFAULT_MOCK_USERS: MockRegisteredUser[] = [
     avatar: null,
     role: 'fan',
     has_completed_onboarding: true,
-    pin: '1234',
     city: 'Delhi',
     date_of_birth: '1998-11-15',
     gender: 'female',
@@ -44,7 +41,6 @@ const DEFAULT_MOCK_USERS: MockRegisteredUser[] = [
     avatar: null,
     role: 'fan',
     has_completed_onboarding: false,
-    pin: '1234',
     city: null,
     date_of_birth: null,
     gender: null,

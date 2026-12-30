@@ -147,7 +147,7 @@ export function useAuthContext() {
 
 export function useDeleteAccount() {
   return useMutation({
-    mutationFn: (payload?: { otp?: string; token?: string }) => authService.deleteAccount(payload),
+    mutationFn: (payload?: { token?: string }) => authService.deleteAccount(payload),
   });
 }
 

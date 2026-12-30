@@ -41,7 +41,6 @@ export interface User {
   role: 'fan' | 'creator' | 'admin';
   has_completed_onboarding: boolean;
   onboarding_step?: number;
-  is_mobile_verified?: boolean;
   email?: string | null;
   city?: string | null;
   date_of_birth?: string | null;
@@ -130,7 +129,7 @@ export const authService = {
    * Delete the authenticated account with a 1-month (30-day) permanent deletion.
    * Calls DELETE /api/v1/common/profile.
    */
-  deleteAccount: async (payload?: { otp?: string; token?: string }): Promise<DeleteAccountResponse> => {
+  deleteAccount: async (payload?: { token?: string }): Promise<DeleteAccountResponse> => {
     if (ENV.IS_MOCK) {
       await sleep(500);
       return {
@@ -161,7 +160,6 @@ export const authService = {
       message?: string;
     }>('/api/v1/common/profile', {
       headers,
-      data: payload?.otp ? { otp: payload.otp } : undefined,
     });
 
     const result = response.data?.data || response.data;

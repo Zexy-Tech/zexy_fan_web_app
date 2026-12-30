@@ -22,7 +22,7 @@ Production-grade Next.js 14 fan application for the Zexy creator monetization pl
 ### ✅ Implemented Flows
 
 1. **Authentication Flow** ✅
-   - OTP-based login
+   - Google login
    - Token management
    - Auto-logout on session expiry
 
@@ -101,16 +101,13 @@ Open [http://localhost:3000](http://localhost:3000)
 
 ### 4. Login
 
-- Enter any mobile number
-- Enter any 4-digit OTP (mock mode accepts all)
+- Click "Continue with Google"
 - Explore the app!
 
 ## 📱 Features Walkthrough
 
 ### 1. Login
-- OTP-based authentication
-- Mobile number + 4-digit OTP
-- Mock mode: any OTP works
+- Google sign-in (the only login method)
 
 ### 2. Feed
 - Browse content from all creators
@@ -235,8 +232,7 @@ zexy_fan_web_app/
 ### Manual Testing
 
 1. **Login Flow**
-   - Enter mobile: `9876543210`
-   - Enter OTP: `1234` (any 4 digits)
+   - Continue with Google
    - Should redirect to feed
 
 2. **Content Unlock**

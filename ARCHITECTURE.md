@@ -26,7 +26,7 @@ User Action → Hook → Service → API → Hook → Component
 zexy_fan_web_app/
 ├── app/
 │   ├── (auth)/
-│   │   └── login/              # OTP authentication
+│   │   └── login/              # Google authentication
 │   ├── (main)/
 │   │   ├── feed/               # Content feed
 │   │   ├── creator/[id]/       # Creator profile
@@ -91,8 +91,7 @@ Set `NEXT_PUBLIC_USE_MOCK=false` in `.env.local` to connect to real backend.
 
 ```
 Auth:
-- POST /api/v1/auth/otp/send
-- POST /api/v1/auth/otp/verify
+- POST /api/v1/auth/google
 - GET  /api/v1/auth/me
 
 Feed:
@@ -173,15 +172,14 @@ Every data-fetching component shows:
 
 ## 🔒 Authentication
 
-### OTP Flow
+### Google Login Flow
 
 ```
-1. User enters mobile number
-2. Backend sends OTP (mock: any 4 digits work)
-3. User enters OTP
-4. Backend returns access_token + refresh_token
-5. Token stored in localStorage
-6. Auto-logout on 401/403
+1. User signs in with Google
+2. App posts the Google ID token to the backend
+3. Backend returns access_token + refresh_token + session_token
+4. Token stored in localStorage
+5. Auto-logout on 401/403
 ```
 
 ### Session Management
@@ -202,7 +200,7 @@ All services have realistic mock data:
 
 ### Manual Testing Checklist
 
-- [ ] Login with any mobile + 4-digit OTP
+- [ ] Login with Google
 - [ ] View feed with locked/unlocked content
 - [ ] Click locked content → payment modal
 - [ ] Complete payment flow (simulated)

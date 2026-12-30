@@ -35,7 +35,7 @@ export default function DeleteAccountPage() {
   const { logout } = useAuthContext();
   const deleteAccount = useDeleteAccount();
 
-  // Signed in with Google, so no PIN/OTP re-check: a clear confirmation is enough.
+  // Signed in with Google, so a clear confirmation is enough.
   const handleDelete = async () => {
     if (!window.confirm('Permanently delete your account? This cannot be undone.')) return;
     setIsDeleting(true);
