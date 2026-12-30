@@ -60,7 +60,7 @@ function SubscribedCreatorRow({ sub }: { sub: ActiveSubscription }) {
         </Link>
 
         <Link
-          href="/chats"
+          href={`/chats/${sub.creator_user_code || toUserCode(sub.creator_uid, 'creator')}`}
           className="flex size-10 shrink-0 items-center justify-center self-start rounded-full border border-border bg-transparent text-muted-foreground hover:bg-accent hover:text-foreground"
           aria-label={`Chat with ${sub.creator_name}`}
         >

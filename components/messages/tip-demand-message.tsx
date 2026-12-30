@@ -1,15 +1,11 @@
 'use client';
 
 import type { Message } from '@/services/messages';
-import { Button } from '@/components/ui/button';
 import { cn, formatCurrency } from '@/lib/utils';
-import { usePayTipDemand } from '@/hooks/useMessages';
-import { CheckCircle2, Coins, Loader2 } from '@/components/ui/icons';
-import { toast } from '@/lib/toast';
+import { CheckCircle2, Coins } from '@/components/ui/icons';
 
 interface TipDemandMessageProps {
   message: Message;
-  creatorId: number;
   creatorDisplayName: string;
   /** True when the current user sent this message (fan app: tip demands are always from the creator). */
   mine: boolean;
@@ -17,24 +13,12 @@ interface TipDemandMessageProps {
 
 export function TipDemandMessage({
   message: m,
-  creatorId,
   creatorDisplayName,
   mine,
 }: TipDemandMessageProps) {
-  const payTip = usePayTipDemand(creatorId);
   const amount = m.tip_amount != null ? Number(m.tip_amount) : 0;
   const paid = !!m.tip_paid;
   const note = m.body?.trim();
-
-  const handlePay = async () => {
-    try {
-      await payTip.mutateAsync(m.id);
-      toast.success('Tip sent! Thank you for supporting the creator.');
-    } catch (e: unknown) {
-      const err = e as { response?: { data?: { error?: { message?: string } } } };
-      toast.error(err.response?.data?.error?.message || 'Payment could not be completed. Try again.');
-    }
-  };
 
   return (
     <div className={cn('flex', mine ? 'justify-end' : 'justify-start')}>
@@ -64,7 +48,7 @@ export function TipDemandMessage({
                   ? 'Thanks for supporting your creator.'
                   : paid
                     ? 'Payment is logged on this chat.'
-                    : 'Pay securely to fulfill this tip request.'}
+                    : 'Tips are coming soon.'}
               </p>
             </div>
           </div>
@@ -75,7 +59,7 @@ export function TipDemandMessage({
             </span>
           ) : (
             <span className="inline-flex items-center rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[10px] font-semibold uppercase tracking-wide px-2 py-1 shrink-0">
-              Pending
+              Coming soon
             </span>
           )}
         </div>
@@ -88,24 +72,6 @@ export function TipDemandMessage({
           <p className="mt-2 text-muted-foreground whitespace-pre-wrap break-words border-t border-border/50 pt-2 text-xs">
             {note}
           </p>
-        ) : null}
-
-        {!paid && !mine ? (
-          <Button
-            type="button"
-            className="mt-4 w-full font-semibold rounded-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700"
-            disabled={payTip.isPending || amount <= 0}
-            onClick={() => void handlePay()}
-          >
-            {payTip.isPending ? (
-              <>
-                <Loader2 className="size-4 animate-spin mr-2" />
-                Processing…
-              </>
-            ) : (
-              `Pay ${formatCurrency(amount)}`
-            )}
-          </Button>
         ) : null}
 
         <p className="text-[10px] mt-2 opacity-70 text-muted-foreground">

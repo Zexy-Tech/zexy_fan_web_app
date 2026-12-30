@@ -1,5 +1,6 @@
 'use client';
 
+import { ReplyQuote } from './reply-quote';
 import Image from 'next/image';
 import { useEffect, useMemo, useState } from 'react';
 import type { Message } from '@/services/messages';
@@ -74,10 +75,11 @@ export function MediaMessage({ message: m, mine, apiBaseUrl }: MediaMessageProps
         className={cn(
           'max-w-[85%] rounded-2xl px-3 py-2 text-sm shadow-sm',
           mine
-            ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-br-md'
+            ? 'bg-[#9e00c7]/[0.16] dark:bg-[#e789ff]/[0.16] text-foreground rounded-br-md'
             : 'bg-muted text-foreground rounded-bl-md border border-border/50'
         )}
       >
+        <ReplyQuote message={m} myId={mine ? m.sender_uid : m.receiver_uid} />
         {loading ? (
           <div className="flex items-center gap-2 py-6 px-10 opacity-90">
             <Loader2 className="size-4 animate-spin" />
@@ -139,7 +141,7 @@ export function MediaMessage({ message: m, mine, apiBaseUrl }: MediaMessageProps
               type="button"
               className={cn(
                 'rounded-xl border border-border/60 overflow-hidden',
-                mine ? 'bg-white/10 text-white' : 'bg-background/60'
+                mine ? 'bg-foreground/5 text-foreground' : 'bg-background/60'
               )}
               onClick={() => setVideoOpen(true)}
               aria-label="Open video player"
@@ -148,7 +150,7 @@ export function MediaMessage({ message: m, mine, apiBaseUrl }: MediaMessageProps
               <div
                 className={cn(
                   'relative w-[220px] sm:w-[250px] aspect-[9/16] max-h-[360px]',
-                  mine ? 'bg-white/10' : 'bg-muted'
+                  mine ? 'bg-foreground/5' : 'bg-muted'
                 )}
               >
                 {thumb && !thumbFailed ? (
@@ -206,26 +208,26 @@ export function MediaMessage({ message: m, mine, apiBaseUrl }: MediaMessageProps
               type="button"
               className={cn(
                 'w-full rounded-xl border border-border/60 px-4 py-3 flex items-center justify-between gap-3',
-                mine ? 'bg-white/10 text-white' : 'bg-background/60'
+                mine ? 'bg-foreground/5 text-foreground' : 'bg-background/60'
               )}
               onClick={() => setAudioOpen(true)}
               aria-label="Open audio player"
               disabled={!urlToUse}
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className={cn('size-10 rounded-full flex items-center justify-center', mine ? 'bg-white/15' : 'bg-muted')}>
-                  <Volume2 className={cn('size-5', mine ? 'text-white' : 'text-foreground')} />
+                <div className={cn('size-10 rounded-full flex items-center justify-center', mine ? 'bg-foreground/10' : 'bg-muted')}>
+                  <Volume2 className="size-5 text-foreground" />
                 </div>
                 <div className="min-w-0 text-left">
-                  <p className={cn('text-sm font-semibold leading-tight', mine ? 'text-white' : 'text-foreground')}>
+                  <p className="text-sm font-semibold leading-tight text-foreground">
                     Audio message
                   </p>
-                  <p className={cn('text-xs truncate', mine ? 'text-white/80' : 'text-muted-foreground')}>
+                  <p className={cn('text-xs truncate', mine ? 'text-foreground/70' : 'text-muted-foreground')}>
                     Tap to play full screen
                   </p>
                 </div>
               </div>
-              <span className={cn('text-xs', mine ? 'text-white/80' : 'text-muted-foreground')}>Play</span>
+              <span className={cn('text-xs', mine ? 'text-foreground/70' : 'text-muted-foreground')}>Play</span>
             </button>
             {audioOpen && urlToUse ? (
               <div
@@ -255,7 +257,7 @@ export function MediaMessage({ message: m, mine, apiBaseUrl }: MediaMessageProps
         )}
 
         {m.body?.trim() ? (
-          <p className={cn('mt-2 whitespace-pre-wrap break-words', mine ? 'text-white/95' : '')}>
+          <p className="mt-2 whitespace-pre-wrap break-words">
             {m.body}
           </p>
         ) : null}
@@ -263,7 +265,7 @@ export function MediaMessage({ message: m, mine, apiBaseUrl }: MediaMessageProps
         <p
           className={cn(
             'text-[10px] mt-1 opacity-80',
-            mine ? 'text-right text-white/90' : 'text-left text-muted-foreground'
+            mine ? 'text-right text-foreground' : 'text-left text-muted-foreground'
           )}
         >
           {new Date(m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}

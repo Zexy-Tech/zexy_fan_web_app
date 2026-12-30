@@ -1,13 +1,13 @@
 /**
  * Subscription Modal
  *
- * Handles the full subscribe → pay → activate flow for a creator's subscription plans.
+ * Lets a fan join one of a creator's plans. Joining is free.
  */
 
 'use client';
 
 import { useState } from 'react';
-import { useCreateSubscriptionIntent } from '@/hooks/useSubscriptions';
+import { useJoinPlan } from '@/hooks/useSubscriptions';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -18,11 +18,9 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Check, CheckCircle2, Crown, Loader2, X, XCircle } from '@/components/ui/icons';
-import { cn, formatCurrency, getMediaUrl } from '@/lib/utils';
+import { cn, getMediaUrl } from '@/lib/utils';
 import { toast } from '@/lib/toast';
 import type { SubscriptionPlan } from '@/services/subscriptions';
-import type { CreateIntentResponse } from '@/services/payment';
-import { DirectUpiCheckoutModal } from '@/components/payments/DirectUpiCheckoutModal';
 import { AxiosError } from 'axios';
 
 interface SubscriptionModalProps {
@@ -51,27 +49,17 @@ export function SubscriptionModal({
 }: SubscriptionModalProps) {
   const [selectedPlan, setSelectedPlan] = useState<SubscriptionPlan>(plans[0]);
   const [status, setStatus] = useState<Status>('select');
-  const [checkoutIntent, setCheckoutIntent] = useState<CreateIntentResponse | null>(null);
-  const [showCheckoutModal, setShowCheckoutModal] = useState<boolean>(false);
 
-  const createIntent = useCreateSubscriptionIntent();
+  const joinPlan = useJoinPlan();
 
   const handleSubscribe = async () => {
     setStatus('processing');
     try {
-      // Step 1: Create payment intent on backend
-      const intent = await createIntent.mutateAsync(selectedPlan.id);
-
-      // Save post-payment redirect target so the fan returns directly to this creator's profile
-      if (creatorUsername && typeof window !== 'undefined') {
-        const handle = creatorUsername.replace(/^@+/, '');
-        sessionStorage.setItem('post_payment_redirect', `/creator/${handle}`);
-      }
-
-      // Step 2: Open Direct UPI checkout modal (shows PhonePe, GPay, Paytm, QR, Copy UPI ID, and UTR entry)
-      setCheckoutIntent(intent);
-      setShowCheckoutModal(true);
-      setStatus('select');
+      await joinPlan.mutateAsync(selectedPlan.id);
+      setStatus('success');
+      toast.success(`You joined ${creatorName}!`);
+      onSuccess?.();
+      onClose();
     } catch (err: unknown) {
       setStatus('error');
       const axiosError = err as AxiosError<{ error?: { message?: string }; detail?: string }>;
@@ -184,7 +172,7 @@ export function SubscriptionModal({
                         <p className="mt-1 text-xs text-muted-foreground">{plan.duration_days} days access</p>
                       </div>
                       <div className="ml-4 flex-shrink-0 text-right">
-                        <p className="text-lg font-bold">{formatCurrency(plan.price)}</p>
+                        <p className="text-lg font-bold">Free</p>
                         {selectedPlan.id === plan.id && (
                           <Check className="ml-auto mt-1 size-4 text-primary" />
                         )}
@@ -253,26 +241,12 @@ export function SubscriptionModal({
                   background: 'linear-gradient(to right, var(--profile-gradient-start, #9333ea), var(--profile-gradient-end, #ec4899))',
                 }}
               >
-                {status === 'error' ? 'Try Again' : `Subscribe · ${formatCurrency(selectedPlan.price)}`}
+                {status === 'error' ? 'Try Again' : 'Join for free'}
               </Button>
             </>
           )}
         </CardFooter>
       </Card>
-
-      <DirectUpiCheckoutModal
-        isOpen={showCheckoutModal}
-        intent={checkoutIntent}
-        itemName={`Subscription: ${selectedPlan?.name || 'Plan'}`}
-        onClose={() => setShowCheckoutModal(false)}
-        onSuccess={() => {
-          setShowCheckoutModal(false);
-          setStatus('success');
-          toast.success('Subscription activated successfully!');
-          onSuccess?.();
-          onClose();
-        }}
-      />
     </div>
   );
 }

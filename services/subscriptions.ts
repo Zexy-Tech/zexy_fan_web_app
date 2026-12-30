@@ -80,36 +80,9 @@ export const subscriptionService = {
     await apiClient.post(`/api/v1/fan/subscriptions/${subscriptionId}/cancel`);
   },
 
-  /**
-   * Create a payment intent for subscribing to a plan
-   */
-  createSubscriptionIntent: async (
-    planId: number
-  ): Promise<{
-    intent_id: number;
-    gateway_order_id: string;
-    amount: number;
-    currency: string;
-    key_id: string;
-    mock_checkout_url?: string;
-  }> => {
-    const response = await apiClient.post('/api/v1/fan/payments/intents', {
-      purpose: 'subscription',
-      reference_id: planId,
-    });
-    return response.data.data;
-  },
-
-  /**
-   * Activate subscription after payment verified
-   */
-  activateSubscription: async (
-    subscriptionId: number,
-    gatewayOrderId: string
-  ): Promise<{ status: string; subscription_id: number }> => {
-    const response = await apiClient.post(`/api/v1/fan/subscriptions/${subscriptionId}/activate`, {
-      gateway_order_id: gatewayOrderId,
-    });
+  /** Join a plan. Free: there is no checkout. */
+  joinPlan: async (planId: number): Promise<{ status: string; subscription_id: number }> => {
+    const response = await apiClient.post(`/api/v1/fan/subscriptions/${planId}/join`);
     return response.data.data;
   },
 };

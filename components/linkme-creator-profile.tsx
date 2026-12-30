@@ -21,6 +21,7 @@ import { isCreatorMemberForFan } from '@/lib/creatorMembership';
 import { queryClient } from '@/lib/queryClient';
 import { Card, CardContent } from '@/components/ui/card';
 import { useActionButton } from '@/hooks/useActionButton';
+import { Watermark } from '@/components/SecurityShield';
 import dynamic from 'next/dynamic';
 // Static on purpose: the header already bundles SignupModal on this page, and Turbopack (Next 14)
 // fails when one module is imported both statically and via next/dynamic on the same page.
@@ -61,7 +62,6 @@ import {
   Discord,
   Quora,
 } from '@/components/ui/icons';
-import { toast } from '@/lib/toast';
 import { Badge } from '@/components/ui/badge';
 
 
@@ -281,6 +281,7 @@ export function LinkMeCreatorProfile({ username }: LinkMeCreatorProfileProps) {
 
   return (
     <div className="min-h-screen bg-zinc-950 text-white">
+      <Watermark creator={creator.id} />
       {/* Profile bar overlay (hidden until hero fully disappears) */}
       <div
         className={[
@@ -956,9 +957,6 @@ function CreatorMediaBlocks({
         tags={popup?.tags}
         initialLiked={popup?.isLiked}
         initialSaved={popup?.isSaved}
-        onBuyNow={
-          popup?.isProduct ? () => toast.message('Checkout coming soon.') : undefined
-        }
       />
     </Card>
   );

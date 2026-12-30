@@ -46,16 +46,14 @@ export interface ContentPopupProps {
   /** Optional extra classes on the panel (layout tweaks only). */
   panelClassName?: string;
   /**
-   * Product-style footer row below like/save: description (~70%) + Buy Now (~30%).
-   * Omit or leave empty for image-only popups.
+   * Product-style footer row below like/save: description (~70%) + Coming soon (~30%).
+   * Omit for image-only popups.
    */
   description?: string;
   /** Optional price for products. */
   price?: number;
   /** Is this a product? */
   isProduct?: boolean;
-  /** Called when the user taps Buy Now (only shown when `description` is non-empty). */
-  onBuyNow?: () => void;
 }
 
 const DEFAULT_MAX_W = '100vw';
@@ -86,7 +84,6 @@ export function ContentPopup({
   description,
   price,
   isProduct = false,
-  onBuyNow,
 }: ContentPopupProps) {
   const [liked, setLiked] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -196,8 +193,8 @@ export function ContentPopup({
 
   if (!open) return null;
 
-  const showProductFooter = Boolean(description?.trim());
-  const showPostDetails = !onBuyNow && (Boolean(description?.trim()) || tags.length > 0);
+  const showProductFooter = isProduct;
+  const showPostDetails = !isProduct && (Boolean(description?.trim()) || tags.length > 0);
 
   return (
     <div className="fixed inset-0 z-[100]" role="dialog" aria-modal="true" aria-label={title}>
@@ -353,7 +350,7 @@ export function ContentPopup({
               </div>
             ) : null}
 
-            {showProductFooter && onBuyNow ? (
+            {showProductFooter ? (
               <div className="flex flex-col gap-2 border-t border-white/10 px-4 pb-3 pt-3">
                 {price !== undefined && (
                   <div className="flex items-center justify-between mb-1">
@@ -387,9 +384,9 @@ export function ContentPopup({
                       variant="default"
                       size="sm"
                       className="h-auto min-h-9 w-full whitespace-normal px-2 py-2 text-center text-xs font-semibold leading-tight"
-                      onClick={() => onBuyNow?.()}
+                      disabled
                     >
-                      Buy Now
+                      Coming soon
                     </Button>
                   </div>
                 </div>

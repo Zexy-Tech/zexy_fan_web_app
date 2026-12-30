@@ -9,12 +9,15 @@ import { Badge } from '@/components/ui/badge';
 import { getSignalingSocket } from '@/services/signaling';
 import { getRTCConfiguration } from '@/lib/webrtc';
 import { useAuthContext } from '@/hooks/useAuth';
+import { useActiveLives } from '@/hooks/useLive';
+import { Watermark } from '@/components/SecurityShield';
 import { Socket } from 'socket.io-client';
 
 export default function MockLiveRoomPage() {
   const params = useParams();
   const { back } = useRouter();
   const { user } = useAuthContext();
+  const { data: lives } = useActiveLives();
   const roomId = url.roomId(params.roomId) ?? ''; // malformed ids never reach the socket
   
   const [viewers, setViewers] = useState(0);
@@ -184,6 +187,7 @@ export default function MockLiveRoomPage() {
 
   return (
     <div className="fixed inset-0 z-[100] bg-black flex flex-col md:flex-row">
+      <Watermark creator={lives?.find((l) => l.room_id === roomId)?.creator_uid} />
       {/* Video Stream Area */}
       <div className="relative flex-1 bg-zinc-900 flex items-center justify-center overflow-hidden">
         {/* Real Video Stream */}

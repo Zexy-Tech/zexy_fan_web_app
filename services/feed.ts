@@ -13,6 +13,8 @@ export interface Creator {
   category: string | null;
   subscriber_count: number;
   is_subscribed: boolean;
+  /** Only on the creator detail endpoint */
+  watermark_enabled?: boolean;
   is_live?: boolean;
   active_room_id?: string | null;
 }

@@ -14,6 +14,7 @@ import {
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { ContentPopup } from '@/components/content-popup';
+import { Watermark } from '@/components/SecurityShield';
 import { cn, formatCurrency, formatDuration, getMediaUrl } from '@/lib/utils';
 import { useSavedContent, useSavedProducts } from '@/hooks/useContent';
 import type { Content, Product } from '@/services/feed';
@@ -23,6 +24,7 @@ type SavedTabId = 'images' | 'videos' | 'audios' | 'products';
 type SavedItem = {
   id: string;
   contentId: number;
+  creatorUid: number;
   title: string;
   thumbSrc: string;
   duration?: string;
@@ -124,6 +126,7 @@ export function SavedContentView() {
   const [query, setQuery] = useState('');
   const [popup, setPopup] = useState<{
     id: number;
+    creatorUid: number;
     src: string;
     title: string;
     description?: string;
@@ -155,6 +158,7 @@ export function SavedContentView() {
         (p: Product): SavedItem => ({
           id: String(p.id),
           contentId: p.id,
+          creatorUid: p.creator_uid,
           title: p.name,
           thumbSrc: getMediaUrl(p.image_urls?.[0]) || '',
           price: p.price,
@@ -173,6 +177,7 @@ export function SavedContentView() {
         return {
           id: String(c.id),
           contentId: c.id,
+          creatorUid: c.creator_uid,
           title: c.title,
           thumbSrc: getMediaUrl(thumbUrl) || '',
           duration: formatDuration(c.duration_seconds),
@@ -196,6 +201,7 @@ export function SavedContentView() {
   const openItem = (item: SavedItem) => {
     setPopup({
       id: item.contentId,
+      creatorUid: item.creatorUid,
       src: item.thumbSrc,
       title: item.title,
       description: item.description,
@@ -265,6 +271,7 @@ export function SavedContentView() {
         )}
       </Card>
 
+      <Watermark creator={popup?.creatorUid} />
       <ContentPopup
         open={popup !== null}
         onClose={() => setPopup(null)}

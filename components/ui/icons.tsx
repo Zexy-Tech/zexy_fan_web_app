@@ -6,7 +6,7 @@ import type { ComponentProps, ComponentType, MouseEventHandler } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 // Named imports only: next.config modularizeImports maps each to its own file (no 1MB pack index).
-import { faArrowLeft, faArrowRight, faArrowUpRightFromSquare, faArrowsRotate, faAt, faBars, faBell, faBookOpen, faBookmark, faBox, faCalendar, faCheck, faCheckDouble, faChevronDown, faChevronRight, faChevronUp, faCircleCheck, faCircleExclamation, faCircleNotch, faCirclePlay, faCircleUser, faCircleXmark, faClock, faClockRotateLeft, faCoins, faComment, faCopy, faCreditCard, faCrown, faDownload, faDumbbell, faEllipsisVertical, faEnvelope, faExpand, faEye, faFaceSmile, faFileCircleQuestion, faFileLines, faFire, faFlag, faFont, faGamepad, faGear, faGenderless, faGlobe, faHeart, faImage, faIndianRupeeSign, faKey, faLaptop, faLocationDot, faLock, faMagnifyingGlass, faMagnifyingGlassMinus, faMagnifyingGlassPlus, faMars, faMessage, faMobileScreen, faMoon, faMugHot, faMusic, faPalette, faPaperPlane, faPause, faPen, faPencil, faPhone, faPlane, faPlay, faQrcode, faReceipt, faRightFromBracket, faRightToBracket, faRocket, faRotateLeft, faRotateRight, faShareNodes, faShield, faShieldHalved, faShirt, faSun, faTableCellsLarge, faTowerBroadcast, faTrashCan, faTriangleExclamation, faTrophy, faUser, faUsers, faUtensils, faVenus, faVideo, faVolumeHigh, faVolumeXmark, faWandMagicSparkles, faXmark } from '@fortawesome/free-solid-svg-icons';
+import { faArrowLeft, faArrowRight, faArrowUpRightFromSquare, faArrowsRotate, faAt, faBars, faBell, faBookOpen, faBookmark, faBox, faCalendar, faCheck, faCheckDouble, faChevronDown, faChevronRight, faChevronUp, faCircleCheck, faCircleExclamation, faCircleNotch, faCirclePlay, faCircleUser, faCircleXmark, faClock, faClockRotateLeft, faCoins, faComment, faCommentMedical, faCopy, faCreditCard, faCrown, faDownload, faDumbbell, faEllipsisVertical, faEnvelope, faExpand, faEye, faFaceSmile, faFileCircleQuestion, faFileLines, faFire, faFlag, faFont, faGamepad, faGear, faGenderless, faGlobe, faHeart, faImage, faIndianRupeeSign, faKey, faLaptop, faLocationDot, faLock, faMagnifyingGlass, faMagnifyingGlassMinus, faMagnifyingGlassPlus, faMars, faMessage, faMobileScreen, faMoon, faMugHot, faMusic, faPalette, faPaperPlane, faPause, faPen, faPencil, faPhone, faPlane, faPlay, faQrcode, faReceipt, faRightFromBracket, faRightToBracket, faRocket, faRotateLeft, faRotateRight, faShareNodes, faShield, faShieldHalved, faShirt, faSun, faTableCellsLarge, faTowerBroadcast, faTrashCan, faTriangleExclamation, faTrophy, faUser, faUsers, faUtensils, faVenus, faVideo, faVolumeHigh, faVolumeXmark, faWandMagicSparkles, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { faBookmark as faBookmarkRegular, faHeart as faHeartRegular } from '@fortawesome/free-regular-svg-icons';
 import {
   faApple as faAppleBrand,
@@ -109,6 +109,7 @@ export const MapPin = fa(faLocationDot);
 export const Maximize = fa(faExpand);
 export const Menu = fa(faBars);
 export const MessageCircle = fa(faComment);
+export const MessagePlus = fa(faCommentMedical);
 export const MessageSquare = fa(faMessage);
 export const Moon = fa(faMoon);
 export const MoreVertical = fa(faEllipsisVertical);

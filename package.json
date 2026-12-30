@@ -10,7 +10,6 @@
     "start": "next start",
     "lint": "next lint",
     "lint:doctor": "npx react-doctor@latest",
-    "test:upi": "npx tsx --env-file=.env.local scripts/test-upi-uri.ts",
     "test": "vitest run"
   },
   "dependencies": {
@@ -21,7 +20,6 @@
     "@fortawesome/react-fontawesome": "^3.5.0",
     "@reduxjs/toolkit": "^2.12.0",
     "@tanstack/react-query": "^5.28.0",
-    "@types/qrcode": "^1.5.6",
     "axios": "^1.6.8",
     "class-variance-authority": "^0.7.0",
     "clsx": "^2.1.0",
@@ -30,7 +28,6 @@
     "firebase": "^13.0.0",
     "next": "^14.2.0",
     "next-themes": "^0.4.6",
-    "qrcode": "^1.5.4",
     "react": "^18.3.0",
     "react-dom": "^18.3.0",
     "react-intersection-observer": "^10.0.3",

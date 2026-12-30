@@ -88,24 +88,6 @@ export const contentService = {
   },
 
   /**
-   * Unlock content after payment (called after payment verification)
-   */
-  unlockContent: async (contentId: number): Promise<ContentDetail> => {
-    if (ENV.IS_MOCK) {
-      await sleep(800);
-      return {
-        ...MOCK_CONTENT_DETAIL,
-        id: contentId,
-        url: 'https://example.com/unlocked_video.mp4',
-        is_locked: false,
-      };
-    }
-
-    const response = await apiClient.post(`/api/v1/common/content/${contentId}/unlock-after-payment`);
-    return response.data.data;
-  },
-
-  /**
    * Like content
    */
   likeContent: async (contentId: number): Promise<{ liked: boolean }> => {

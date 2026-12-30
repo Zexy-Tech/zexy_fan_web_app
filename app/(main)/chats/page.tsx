@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { Card, CardContent } from '@/components/ui/card';
-import { MessageCircle, Loader2 } from '@/components/ui/icons';
+import { MessageCircle, MessagePlus, Loader2 } from '@/components/ui/icons';
 import { formatDate, getMediaUrl } from '@/lib/utils';
 import { useConversations } from '@/hooks/useMessages';
 import { toUserCode } from '@/lib/userCode';
@@ -26,7 +26,7 @@ function formatChatTimestamp(value: string) {
   return formatDate(value);
 }
 
-export default function ChatsPage() {
+function ChatList() {
   const { data: conversations, isLoading } = useConversations();
 
   if (isLoading) {
@@ -51,7 +51,7 @@ export default function ChatsPage() {
   }
 
   return (
-    <div className="divide-y border-b">
+    <div className="mb-20 divide-y border-b">
       {conversations.map((chat) => (
         <Link
           key={chat.other_user_id}
@@ -95,5 +95,26 @@ export default function ChatsPage() {
         </Link>
       ))}
     </div>
+  );
+}
+
+export default function ChatsPage() {
+  return (
+    <>
+      <ChatList />
+      {/* Fans can only message creators they subscribe to, so "New" opens that list. */}
+      <Link
+        href="/subscriptions"
+        aria-label="New message"
+        className="fab-collapse fixed bottom-20 right-4 z-40 flex h-[60px] items-center overflow-hidden rounded-full border border-primary/25 bg-background bg-gradient-to-br from-primary/30 to-pink-500/10 shadow-lg shadow-primary/20 md:bottom-6"
+      >
+        <span className="grid w-[58px] shrink-0 place-items-center text-primary">
+          <MessagePlus className="size-6" aria-hidden />
+        </span>
+        <span className="fab-collapse-label -ml-1.5 shrink-0 whitespace-nowrap pr-5 text-base font-normal text-foreground">
+          New
+        </span>
+      </Link>
+    </>
   );
 }

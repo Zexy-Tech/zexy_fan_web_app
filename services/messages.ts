@@ -1,5 +1,4 @@
 import { apiClient } from '@/lib/axios';
-import type { CreateIntentResponse } from '@/services/payment';
 
 // ============================================================================
 // TYPES
@@ -27,6 +26,10 @@ export interface Message {
   tip_transaction_id?: number | null;
   created_at: string;
   read_at: string | null;
+  edited_at?: string | null;
+  reply_to_id?: number | null;
+  /** null while reply_to_id is set = the original was deleted */
+  reply_to?: Pick<Message, 'id' | 'sender_uid' | 'body' | 'message_type'> | null;
   is_deleted?: boolean;
 }
 
@@ -118,16 +121,6 @@ export const messageService = {
   /** Signed URL for rendering protected media in a message bubble. */
   getSignedMediaUrl: async (messageId: number): Promise<{ url: string }> => {
     const response = await apiClient.get(`/api/v1/common/messages/${messageId}/signed-media-url`);
-    return response.data.data;
-  },
-
-  /**
-   * Razorpay order intent for paying a creator's tip_demand DM (see POST fan/messages/tip-demands/...).
-   */
-  createTipDemandIntent: async (messageId: number): Promise<CreateIntentResponse> => {
-    const response = await apiClient.post(
-      `/api/v1/fan/messages/tip-demands/${messageId}/intents`
-    );
     return response.data.data;
   },
 };

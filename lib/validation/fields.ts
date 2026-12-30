@@ -14,10 +14,7 @@ export const LIMITS = {
   place: { min: 2, max: 50 }, // city / state / country
   search: { max: 50 },
   message: { max: 1000 },
-  note: { max: 500 },
-  tip: { min: 1, max: 100_000 }, // ₹
   age: { min: 18, max: 100 },
-  utrDigits: 12,
   mobileDigits: 10,
 } as const;
 
@@ -31,7 +28,6 @@ const PATTERNS = {
   mobile: /^[6-9]\d{9}$/,
   /** Place names: letters, with single space / dot / hyphen between parts ("Navi Mumbai", "St. Thomas"). */
   place: /^[A-Za-z]+(?:[ .-]{1,2}[A-Za-z]+)*\.?$/,
-  utr: /^\d{12}$/,
   date: /^\d{4}-\d{2}-\d{2}$/,
 } as const;
 
@@ -67,8 +63,6 @@ export const clean = {
   /** Free text (chat, notes): strip control chars, cap length; content itself is free-form. */
   text: (v: string, max: number = LIMITS.message.max) =>
     v.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').slice(0, max),
-  amount: (v: string) => v.replace(/\D/g, '').replace(/^0+/, '').slice(0, String(LIMITS.tip.max).length),
-  utr: (v: string) => v.replace(/\D/g, '').slice(0, LIMITS.utrDigits),
 };
 
 /** Submit-time checks. Each returns an error message or null. */
@@ -125,15 +119,6 @@ export const check = {
     if (s.length > max) return `Message must be at most ${max} characters`;
     return null;
   },
-  tip(n: number): string | null {
-    if (!Number.isInteger(n)) return 'Enter a whole rupee amount';
-    if (n < LIMITS.tip.min) return `Minimum tip is ₹${LIMITS.tip.min}`;
-    if (n > LIMITS.tip.max) return `Maximum tip is ₹${LIMITS.tip.max.toLocaleString('en-IN')}`;
-    return null;
-  },
-  utr(v: string): string | null {
-    return PATTERNS.utr.test(v) ? null : 'UTR must be exactly 12 digits';
-  },
 };
 
 /** Whole years between `iso` (YYYY-MM-DD) and `today`. */
@@ -179,12 +164,7 @@ export const url = {
     const s = String(Array.isArray(raw) ? raw[0] : raw ?? '').trim();
     return /^[A-Za-z0-9_-]{1,100}$/.test(s) ? s : null;
   },
-  /** Gateway order / payment references. */
-  reference(raw: string | null | undefined): string | null {
-    const s = (raw ?? '').trim();
-    return /^[A-Za-z0-9_-]{1,100}$/.test(s) ? s : null;
-  },
-  /** Same-site path for post-login / post-payment redirects; blocks open redirects ("//evil", "https://", "/\\evil"). */
+  /** Same-site path for post-login redirects; blocks open redirects ("//evil", "https://", "/\\evil"). */
   internalPath(raw: string | null | undefined): string | null {
     const s = (raw ?? '').trim();
     if (!s.startsWith('/') || s.startsWith('//') || s.startsWith('/\\') || /[\u0000-\u001F]/.test(s)) return null;
@@ -194,13 +174,6 @@ export const url = {
     } catch {
       return null;
     }
-  },
-  /** Integer amount in paise from a query string, within sane bounds. */
-  paise(raw: string | null | undefined): number | null {
-    const s = (raw ?? '').trim();
-    if (!/^\d{1,9}$/.test(s)) return null;
-    const n = Number(s);
-    return n > 0 && n <= LIMITS.tip.max * 100 ? n : null;
   },
   mobile(raw: string | null | undefined): string {
     const s = clean.mobile(raw ?? '');

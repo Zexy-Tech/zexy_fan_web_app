@@ -3,6 +3,7 @@
 import { LIMITS, clean, url } from '@/lib/validation/fields';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
+import { toast } from '@/lib/toast';
 import { ArrowLeft, MoreVertical, Send, Smile, Trash2, Loader2, MessageCircle, IndianRupee } from '@/components/ui/icons';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -12,12 +13,13 @@ import { useMessageThread, useSendMessage, useMarkAsRead, useClearChat, useDelet
 import { useAuthContext } from '@/hooks/useAuth';
 import { useCreatorByIdentifier } from '@/hooks/useFeed';
 import { useTheme } from '@/hooks/useTheme';
+import { Watermark } from '@/components/SecurityShield';
 import { getMediaUrl, cn } from '@/lib/utils';
 import { messageService, Message } from '@/services/messages';
+import { ReplyQuote } from '@/components/messages/reply-quote';
 import { fromUserCode } from '@/lib/userCode';
 
 const EmojiPicker = dynamic(() => import('emoji-picker-react'), { ssr: false });
-const TipModal = dynamic(() => import('@/components/tip-modal').then((mod) => mod.TipModal), { ssr: false });
 const VideoPlayer = dynamic(() => import('@/components/content/video-player').then((mod) => mod.VideoPlayer), { ssr: false });
 const AudioPlayer = dynamic(() => import('@/components/content/audio-player').then((mod) => mod.AudioPlayer), { ssr: false });
 const ImageViewer = dynamic(() => import('@/components/content/image-viewer').then((mod) => mod.ImageViewer), { ssr: false });
@@ -136,17 +138,11 @@ export default function ChatThreadPage() {
   const [hoveredMessageId, setHoveredMessageId] = useState<number | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [showEmoji, setShowEmoji] = useState(false);
-  const [tipOpen, setTipOpen] = useState(false);
-  const [tipAmount, setTipAmount] = useState(49);
-  const [lockTipAmount, setLockTipAmount] = useState(false);
-  const [tipTitle, setTipTitle] = useState('Tip amount');
   const [previewImageUrl, setPreviewImageUrl] = useState<string | null>(null);
   
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const menuContainerRef = useRef<HTMLDivElement | null>(null);
   const messageInputRef = useRef<HTMLInputElement | null>(null);
-  /** When true, tip modal owns focus — do not steal it back into the composer. */
-  const tipBlocksInputFocusRef = useRef(false);
 
   const focusMessageInput = () => {
     requestAnimationFrame(() => {
@@ -156,7 +152,6 @@ export default function ChatThreadPage() {
 
   const handleMessageInputBlur = () => {
     window.setTimeout(() => {
-      if (tipBlocksInputFocusRef.current) return;
       messageInputRef.current?.focus({ preventScroll: true });
     }, 0);
   };
@@ -222,7 +217,14 @@ export default function ChatThreadPage() {
     const text = draft.trim();
     if (!text || sendMessageMutation.isPending) return;
 
-    sendMessageMutation.mutate({ creatorId: id, body: text });
+    sendMessageMutation.mutate({ creatorId: id, body: text }, {
+      // e.g. blocked or subscription ended: say why, and give the text back unless a new one was started
+      onError: (e: unknown) => {
+        const err = e as { response?: { data?: { error?: { message?: string } } } };
+        toast.error(err.response?.data?.error?.message || 'Could not send message');
+        setDraft((current) => current || text);
+      },
+    });
     setDraft('');
     focusMessageInput();
   };
@@ -244,28 +246,7 @@ export default function ChatThreadPage() {
     deleteMessageMutation.mutate({ messageId: msgId });
   };
 
-  const handleSendTip = () => {
-    setTipOpen(false);
-    setLockTipAmount(false);
-    focusMessageInput();
-  };
-
-  const openFreeTipPopup = () => {
-    tipBlocksInputFocusRef.current = true;
-    setLockTipAmount(false);
-    setTipTitle('Tip amount');
-    setTipAmount(49);
-    setTipOpen(true);
-  };
-
-  const openRequestedTipPopup = () => {
-    if (!creatorTipRequest) return;
-    tipBlocksInputFocusRef.current = true;
-    setTipAmount(creatorTipRequest.amount);
-    setLockTipAmount(true);
-    setTipTitle('Creator requested amount');
-    setTipOpen(true);
-  };
+  const showTipsComingSoon = () => toast.message('Tips are coming soon.');
 
   // Malformed /chats/<id>: nothing was requested (hooks are disabled for NaN) — say so instead of a blank screen.
   if (!Number.isFinite(id)) {
@@ -301,6 +282,7 @@ export default function ChatThreadPage() {
 
   return (
     <div className="fixed inset-0 z-[80] h-dvh bg-background flex flex-col overflow-hidden text-foreground">
+      <Watermark creator={rawId} />
       {/* Top bar */}
       <div className="border-b border-border bg-card">
         <div className="flex items-center gap-3 px-3 py-2">
@@ -399,7 +381,7 @@ export default function ChatThreadPage() {
                 className={cn(
                   'max-w-[85%] rounded-2xl px-1 py-1 overflow-hidden',
                   isMe
-                    ? 'bg-purple-600 text-white rounded-br-md shadow-sm'
+                    ? 'bg-[#9e00c7]/[0.16] dark:bg-[#e789ff]/[0.16] text-foreground rounded-br-md'
                     : isTipDemand ? 'bg-amber-500/15 border border-amber-500/30 text-foreground rounded-bl-md' : 'bg-card border border-border text-foreground rounded-bl-md shadow-sm',
                   hasMedia && 'w-full max-w-[280px]'
                 )}
@@ -408,6 +390,7 @@ export default function ChatThreadPage() {
                 {hasMedia && <MediaBubble msg={msg} onImageClick={(url) => setPreviewImageUrl(url)} />}
 
                 <div className="px-3 py-2">
+                    <ReplyQuote message={msg} myId={me?.id} />
                     {isTipDemand && (
                         <div className="mb-1 flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-amber-500 dark:text-amber-300">
                             <Smile className="size-3" />
@@ -418,13 +401,13 @@ export default function ChatThreadPage() {
                         {isTipDemand ? `${msg.body || 'Requested a tip'} - ₹${msg.tip_amount}` : msg.body}
                     </p>
                     <div className="mt-1.5 flex items-center justify-between gap-4">
-                    <p className={`text-[10px] uppercase font-bold tracking-tighter ${isMe ? 'text-white/70' : 'text-muted-foreground'}`}>
-                        {formatTime(msg.created_at)}
+                    <p className={`text-[10px] uppercase font-bold tracking-tighter ${isMe ? 'text-foreground/70' : 'text-muted-foreground'}`}>
+                        {msg.edited_at ? 'Edited · ' : ''}{formatTime(msg.created_at)}
                     </p>
                     {isMe && msg.read_at && (
                         <div className="flex items-center gap-1">
-                            <span className="text-[9px] font-bold text-pink-500 uppercase">Read</span>
-                            <div className="size-1 rounded-full bg-pink-500" />
+                            <span className="text-[9px] font-bold text-pink-700 dark:text-pink-400 uppercase">Read</span>
+                            <div className="size-1 rounded-full bg-pink-700 dark:bg-pink-400" />
                         </div>
                     )}
                     </div>
@@ -451,17 +434,17 @@ export default function ChatThreadPage() {
         {creatorTipRequest && creatorTipBannerVisible && (
           <button
             type="button"
-            onClick={openRequestedTipPopup}
+            onClick={showTipsComingSoon}
             className="rounded-full border border-amber-500/40 bg-amber-500/15 px-3 py-2 text-left text-xs font-medium text-amber-700 dark:text-amber-200 whitespace-nowrap sm:text-sm"
           >
             {creatorTipRequest.message}
-            <span className="text-amber-600 dark:text-amber-200/80"> · Tap to pay</span>
+            <span className="text-amber-600 dark:text-amber-200/80"> · Coming soon</span>
           </button>
         )}
   
         <button
           type="button"
-          onClick={openFreeTipPopup}
+          onClick={showTipsComingSoon}
           className="grid size-10 shrink-0 place-items-center rounded-full bg-pink-600 text-sm font-bold text-white shadow-md hover:bg-pink-500"
           aria-label="Send tip"
         >
@@ -470,7 +453,7 @@ export default function ChatThreadPage() {
       </div>
 
           {showEmoji && (
-          <div className="absolute bottom-16 left-2 z-50">
+          <div className="absolute bottom-[4.5rem] left-2 z-50">
             <EmojiPicker emojiStyle={'native' as EmojiStyle} onEmojiClick={(e) => setDraft(prev => clean.text(prev + e.emoji))} theme={(resolvedTheme === 'dark' ? 'dark' : 'light') as unknown as Theme} />
           </div>
           )}
@@ -480,7 +463,7 @@ export default function ChatThreadPage() {
             size="icon"
             aria-label="Emoji"
             onClick={handleAddEmoji}
-            className="text-muted-foreground hover:bg-muted hover:text-foreground"
+            className="shrink-0 text-muted-foreground hover:bg-muted hover:text-foreground"
           >
             <Smile className="size-5" />
           </Button>
@@ -490,7 +473,7 @@ export default function ChatThreadPage() {
             placeholder="Type a message"
             autoFocus
             spellCheck={false}
-            className="flex-1 border-input bg-muted text-foreground placeholder:text-muted-foreground selection:bg-pink-500/40"
+            className="h-12 flex-1 rounded-full px-4 text-[16px] md:text-[16px] border-input bg-muted text-foreground placeholder:text-muted-foreground selection:bg-pink-500/40"
             value={draft}
             onChange={(e) => setDraft(clean.text(e.target.value))}
             maxLength={LIMITS.message.max}
@@ -507,28 +490,12 @@ export default function ChatThreadPage() {
             aria-label="Send"
             onClick={handleSend}
             disabled={!draft.trim() || sendMessageMutation.isPending}
-            className="bg-pink-600 text-white hover:bg-pink-500 disabled:opacity-40"
+            className="size-12 shrink-0 rounded-full bg-pink-600 text-white hover:bg-pink-500 disabled:opacity-40"
           >
-            {sendMessageMutation.isPending ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />}
+            {sendMessageMutation.isPending ? <Loader2 className="size-5 animate-spin" /> : <Send className="size-5" />}
           </Button>
         </div>
       </div>
-
-      <TipModal
-        open={tipOpen}
-        amount={tipAmount}
-        onAmountChange={setTipAmount}
-        onClose={() => {
-          tipBlocksInputFocusRef.current = false;
-          setTipOpen(false);
-          setLockTipAmount(false);
-          setTipTitle('Tip amount');
-          focusMessageInput();
-        }}
-        onSend={handleSendTip}
-        lockAmount={lockTipAmount}
-        title={tipTitle}
-      />
 
       <ImageViewer 
         open={!!previewImageUrl} 

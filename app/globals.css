@@ -75,6 +75,27 @@
   }
 }
 
+/* Floating button: icon + label on mount, collapses to a 60px icon-only circle after 3s. */
+@keyframes fab-collapse {
+  from { max-width: 180px; }
+  to { max-width: 60px; }
+}
+@keyframes fab-collapse-label {
+  to { opacity: 0; }
+}
+.fab-collapse {
+  animation: fab-collapse 250ms ease-out 3s both;
+}
+.fab-collapse-label {
+  animation: fab-collapse-label 250ms ease-out 3s both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fab-collapse,
+  .fab-collapse-label {
+    animation-duration: 1ms;
+  }
+}
+
 /* Priority 5: Dynamic Typography Scaling */
 :root {
   /* Standard (Default) */

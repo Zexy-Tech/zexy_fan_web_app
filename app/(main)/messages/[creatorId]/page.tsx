@@ -11,7 +11,9 @@ import { useAuthContext } from '@/hooks/useAuth';
 import { useCreatorByIdentifier } from '@/hooks/useFeed';
 import { useMessageThread, useSendMessage } from '@/hooks/useMessages';
 import { TipDemandMessage } from '@/components/messages/tip-demand-message';
+import { ReplyQuote } from '@/components/messages/reply-quote';
 import { MediaMessage } from '@/components/messages/media-message';
+import { Watermark } from '@/components/SecurityShield';
 import { cn } from '@/lib/utils';
 import { toast } from '@/lib/toast';
 import { ENV } from '@/constants/env';
@@ -59,6 +61,7 @@ export default function MessageThreadPage() {
 
   return (
     <div className="flex flex-col min-h-[calc(100vh-8rem)] -mx-4 -my-6">
+      <Watermark creator={identifier} />
       <header className="sticky top-0 z-10 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 border-b px-4 py-3 flex items-center gap-3">
         <Link
           href="/messages"
@@ -99,7 +102,6 @@ export default function MessageThreadPage() {
               <TipDemandMessage
                 key={m.id}
                 message={m}
-                creatorId={creatorId}
                 creatorDisplayName={displayName}
                 mine={mine}
               />
@@ -114,17 +116,19 @@ export default function MessageThreadPage() {
                 className={cn(
                   'max-w-[85%] rounded-2xl px-4 py-2 text-sm shadow-sm',
                   mine
-                    ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-br-md'
+                    ? 'bg-[#9e00c7]/[0.16] dark:bg-[#e789ff]/[0.16] text-foreground rounded-br-md'
                     : 'bg-muted text-foreground rounded-bl-md border border-border/50'
                 )}
               >
+                <ReplyQuote message={m} myId={user?.id} />
                 <p className="whitespace-pre-wrap break-words">{m.body}</p>
                 <p
                   className={cn(
                     'text-[10px] mt-1 opacity-80',
-                    mine ? 'text-right text-white/90' : 'text-left text-muted-foreground'
+                    mine ? 'text-right text-foreground' : 'text-left text-muted-foreground'
                   )}
                 >
+                  {m.edited_at ? 'Edited · ' : ''}
                   {new Date(m.created_at).toLocaleTimeString([], {
                     hour: '2-digit',
                     minute: '2-digit',
@@ -150,11 +154,11 @@ export default function MessageThreadPage() {
             onChange={(e) => setText(clean.text(e.target.value))}
             maxLength={LIMITS.message.max}
             placeholder="Message…"
-            className="flex-1 bg-muted/50"
+            className="h-12 flex-1 rounded-full px-4 text-[16px] md:text-[16px] bg-muted/50"
             disabled={sendMessage.isPending}
             autoComplete="off"
           />
-          <Button type="submit" size="icon" disabled={sendMessage.isPending || !text.trim()}>
+          <Button type="submit" size="icon" className="size-12 shrink-0 rounded-full" disabled={sendMessage.isPending || !text.trim()}>
             {sendMessage.isPending ? (
               <Loader2 className="size-4 animate-spin" />
             ) : (

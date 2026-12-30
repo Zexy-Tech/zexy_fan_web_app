@@ -28,15 +28,6 @@ describe('check', () => {
     expect(check.dob('2008-11-06', today)).toBeNull(); // 18 today
     expect(check.dob('2008-11-07', today)).toMatch(/at least 18/); // 18 tomorrow
   });
-
-  it('tip and utr bounds', () => {
-    expect(check.tip(0)).toMatch(/Minimum/);
-    expect(check.tip(1.5)).toMatch(/whole/);
-    expect(check.tip(100_001)).toMatch(/Maximum/);
-    expect(check.tip(50)).toBeNull();
-    expect(check.utr('123456789012')).toBeNull();
-    expect(check.utr('12345')).toMatch(/12 digits/);
-  });
 });
 
 describe('clean', () => {

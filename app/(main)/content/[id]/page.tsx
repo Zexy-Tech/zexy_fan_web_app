@@ -11,6 +11,7 @@ import { toUserCode } from '@/lib/userCode';
 import Link from 'next/link';
 import Image from 'next/image';
 import { VideoPlayer } from '@/components/content/video-player';
+import { Watermark } from '@/components/SecurityShield';
 
 export default function ContentDetailPage() {
   const params = useParams();
@@ -41,6 +42,7 @@ export default function ContentDetailPage() {
 
   return (
     <div className="space-y-6">
+      <Watermark creator={content.creator_uid} />
       <Link href="/creators">
         <Button variant="ghost" size="sm">
           <ArrowLeft className="mr-2 size-4" />

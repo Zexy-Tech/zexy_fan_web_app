@@ -1,7 +1,9 @@
 'use client';
 
 import { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { useAuthContext } from '@/hooks/useAuth';
+import { useCreatorByIdentifier } from '@/hooks/useFeed';
 import { toUserCode } from '@/lib/userCode';
 
 export function SecurityShield() {
@@ -52,16 +54,22 @@ export function SecurityShield() {
   return null;
 }
 
-/** Always on for signed-in users (not user-toggleable): traces screenshots/recordings back to the account. */
-export function Watermark() {
+/**
+ * Traces screenshots/recordings back to the signed-in fan. Render it wherever one creator's content is shown;
+ * that creator turns it on or off in the creator app's settings.
+ */
+export function Watermark({ creator: identifier }: { creator?: string | number }) {
   const { user } = useAuthContext();
 
-  if (!user) return null;
+  const { data: creator } = useCreatorByIdentifier(identifier ? String(identifier) : undefined);
+
+  if (!user || !creator?.watermark_enabled) return null;
 
   const userCode = user.user_code || toUserCode(user.id, user.role);
   const watermarkText = `ZEXY | ${user.username || userCode} | ${new Date().toLocaleDateString()}`;
 
-  return (
+  // Portal: stay above popups and full-screen pages whatever stacking context this is rendered in.
+  return createPortal(
     <div 
       className="pointer-events-none fixed inset-0 z-[9999] flex select-none items-center justify-center overflow-hidden opacity-[0.03]"
       style={{ transform: 'rotate(-30deg)' }}
@@ -71,6 +79,7 @@ export function Watermark() {
           <span key={i}>{watermarkText}</span>
         ))}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
