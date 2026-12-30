@@ -1,5 +1,6 @@
 import type { Thread, Message } from '@/services/messages';
 import { toUserCode } from '@/lib/userCode';
+import { PAYMENTS_ENABLED } from '@/lib/features';
 
 /**
  * Fan /messages/threads API returns the latest Message per thread (enriched).
@@ -17,7 +18,7 @@ export function mapMessageToThread(
   const unread = !iAmSender && !m.read_at ? 1 : 0;
 
   let preview = m.body?.trim() ?? '';
-  if (m.message_type === 'tip_demand') {
+  if (PAYMENTS_ENABLED && m.message_type === 'tip_demand') {
     const amt = m.tip_amount != null ? `₹${Number(m.tip_amount).toLocaleString('en-IN')}` : '';
     preview = m.tip_paid ? `Tip sent · ${amt}` : `Tip request · ${amt}`;
   }

@@ -18,6 +18,7 @@ import { getMediaUrl, cn } from '@/lib/utils';
 import { messageService, Message } from '@/services/messages';
 import { ReplyQuote } from '@/components/messages/reply-quote';
 import { fromUserCode } from '@/lib/userCode';
+import { PAYMENTS_ENABLED } from '@/lib/features';
 
 const EmojiPicker = dynamic(() => import('emoji-picker-react'), { ssr: false });
 const VideoPlayer = dynamic(() => import('@/components/content/video-player').then((mod) => mod.VideoPlayer), { ssr: false });
@@ -127,7 +128,12 @@ export default function MessageThreadPage() {
   const { user: me } = useAuthContext();
   const { resolvedTheme } = useTheme();
 
-  const { data: messages, isLoading: messagesLoading } = useMessageThread(id);
+  const { data: allMessages, isLoading: messagesLoading } = useMessageThread(id);
+  // Fans can't pay tips yet, so requests for one are left out
+  const messages = useMemo(
+    () => (PAYMENTS_ENABLED ? allMessages : allMessages?.filter((m) => m.message_type !== 'tip_demand')),
+    [allMessages]
+  );
   const { data: creator, isLoading: creatorLoading } = useCreatorByIdentifier(rawId);
   const sendMessageMutation = useSendMessage();
   const markAsReadMutation = useMarkAsRead();
@@ -448,6 +454,7 @@ export default function MessageThreadPage() {
 
       {/* Bottom input bar */}
       <div className="shrink-0 border-t border-border bg-card p-2 pb-6">
+        {PAYMENTS_ENABLED && (
         <div
         className={`mb-2 flex w-full items-center gap-2 ${
           creatorTipRequest && creatorTipBannerVisible ? 'justify-between' : 'justify-end'
@@ -473,6 +480,7 @@ export default function MessageThreadPage() {
           Send Tip
         </button>
       </div>
+        )}
 
           {showEmoji && (
           <div className="absolute bottom-[4.5rem] left-2 z-50">

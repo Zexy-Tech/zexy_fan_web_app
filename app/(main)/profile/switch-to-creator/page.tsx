@@ -65,7 +65,6 @@ export default function SwitchToCreatorPage() {
         <ul className="list-inside list-disc space-y-1.5 text-sm leading-relaxed text-muted-foreground">
           <li>Share and promote your content</li>
           <li>Grow your audience and followers</li>
-          <li>Receive tips and fan support</li>
           <li>Build your personal brand</li>
           <li>Access creator tools and analytics</li>
           <li>Increase engagement with your community</li>

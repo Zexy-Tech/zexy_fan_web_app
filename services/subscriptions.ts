@@ -23,15 +23,11 @@ export interface ActiveSubscription {
   creator_name: string;
   /** Creator profile image path or URL when provided by API */
   creator_avatar?: string | null;
-  /** Monthly price in INR for display when API does not send plan price */
-  monthly_amount?: number | null;
   subscription_id: number;
   plan_name: string;
   status: 'active' | 'expired' | 'cancelled';
   started_at: string;
   expires_at: string;
-  /** Payment / ledger reference when provided by API */
-  transaction_code?: string | null;
   /** Posted content counts for list UI (optional from API). */
   image_count?: number;
   video_count?: number;

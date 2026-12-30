@@ -6,7 +6,6 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useResolvedSubscriptionRows } from '@/hooks/useResolvedSubscriptionRows';
 import { Loader2 } from '@/components/ui/icons';
-import { formatCurrency } from '@/lib/utils';
 import {
   daysLeftLabel,
   formatSubscriptionDetailDate,
@@ -57,8 +56,6 @@ export default function SubscriptionDetailPage() {
   const pct = membershipDaysLeftPercent(sub.started_at, sub.expires_at);
   const daysLabel = daysLeftLabel(sub.expires_at);
   const avatarUrl = subscriptionAvatarSrc(sub.creator_avatar);
-  const monthly = sub.monthly_amount != null && sub.monthly_amount > 0 ? sub.monthly_amount : null;
-  const txn = sub.transaction_code?.trim() || '—';
 
   return (
     <div className="-mt-2 space-y-0">
@@ -78,16 +75,6 @@ export default function SubscriptionDetailPage() {
               <div className="min-w-0">
                 <p className="truncate font-semibold leading-tight">{sub.creator_name}</p>
                 <p className="truncate text-sm text-muted-foreground">@{sub.creator_username}</p>
-              </div>
-              <div className="shrink-0 text-right">
-                {monthly != null ? (
-                  <>
-                    <p className="text-sm font-semibold tabular-nums text-foreground">{formatCurrency(monthly)}</p>
-                    <p className="text-xs text-muted-foreground">/ month</p>
-                  </>
-                ) : (
-                  <p className="text-xs text-muted-foreground">—</p>
-                )}
               </div>
             </div>
 
@@ -123,10 +110,6 @@ export default function SubscriptionDetailPage() {
           <div>
             <dt className="text-muted-foreground">End date</dt>
             <dd className="mt-0.5 font-medium tabular-nums">{formatSubscriptionDetailDate(sub.expires_at)}</dd>
-          </div>
-          <div>
-            <dt className="text-muted-foreground">Transaction code</dt>
-            <dd className="mt-0.5 font-mono text-xs font-medium tracking-wide break-all">{txn}</dd>
           </div>
         </dl>
       </div>

@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { useResolvedSubscriptionRows } from '@/hooks/useResolvedSubscriptionRows';
 import { CreditCard, Loader2 } from '@/components/ui/icons';
 import { EmptyStatePlaceholder } from '@/components/ui/empty-state-placeholder';
-import { formatCurrency } from '@/lib/utils';
 import {
   daysLeftLabel,
   membershipDaysLeftPercent,
@@ -21,14 +20,12 @@ function MembershipRow({
     creator_avatar?: string | null;
     started_at: string;
     expires_at: string;
-    monthly_amount?: number | null;
     plan_name?: string | null;
   };
 }) {
   const pct = membershipDaysLeftPercent(sub.started_at, sub.expires_at);
   const daysLabel = daysLeftLabel(sub.expires_at);
   const avatarUrl = subscriptionAvatarSrc(sub.creator_avatar);
-  const monthly = sub.monthly_amount != null && sub.monthly_amount > 0 ? sub.monthly_amount : null;
 
   return (
     <Link
@@ -54,12 +51,6 @@ function MembershipRow({
                 <p className="mt-0.5 truncate text-xs text-muted-foreground">{sub.plan_name}</p>
               ) : null}
             </div>
-            {monthly != null ? (
-              <div className="shrink-0 text-right">
-                <p className="text-sm font-semibold tabular-nums">{formatCurrency(monthly)}</p>
-                <p className="text-xs text-muted-foreground">/ month</p>
-              </div>
-            ) : null}
           </div>
 
           <div className="mt-2 flex min-w-0 flex-col gap-1">

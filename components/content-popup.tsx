@@ -8,6 +8,7 @@ import { cn, formatCurrency } from '@/lib/utils';
 import { contentEngagementService } from '@/services/contentEngagement';
 import { VideoPlayer } from '@/components/content/video-player';
 import { PhotoRow } from '@/components/content/photo-row';
+import { PAYMENTS_ENABLED } from '@/lib/features';
 
 export interface ContentPopupProps {
   open: boolean;
@@ -369,7 +370,7 @@ export function ContentPopup({
                     </span>
                   </div>
                 )}
-                {price !== undefined && (
+                {PAYMENTS_ENABLED && price !== undefined && (
                   <div className="flex items-center justify-between mb-1">
                     <span className="text-[10px] font-bold uppercase tracking-widest text-zinc-500">Price</span>
                     <span className="text-sm font-bold text-pink-500">{formatCurrency(price)}</span>
@@ -395,6 +396,7 @@ export function ContentPopup({
                       {description?.trim()}
                     </button>
                   </div>
+                  {PAYMENTS_ENABLED && (
                   <div className="flex min-w-0 flex-[3] items-center">
                     <Button
                       type="button"
@@ -406,6 +408,7 @@ export function ContentPopup({
                       Coming soon
                     </Button>
                   </div>
+                  )}
                 </div>
               </div>
             ) : null}

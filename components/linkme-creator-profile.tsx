@@ -63,6 +63,7 @@ import {
   Discord,
   Quora,
 } from '@/components/ui/icons';
+import { PAYMENTS_ENABLED } from '@/lib/features';
 
 
 interface LinkMeCreatorProfileProps {
@@ -945,9 +946,11 @@ function CreatorMediaBlocks({
                   <p className="line-clamp-2 text-center text-[9px] font-medium leading-tight text-white sm:text-[10px]">
                     {p.name}
                   </p>
-                  <p className="mt-0.5 text-center text-[8px] font-semibold text-zinc-200 sm:text-[9px]">
-                    {formatCurrency(p.price)}
-                  </p>
+                  {PAYMENTS_ENABLED && (
+                    <p className="mt-0.5 text-center text-[8px] font-semibold text-zinc-200 sm:text-[9px]">
+                      {formatCurrency(p.price)}
+                    </p>
+                  )}
                 </div>
               </button>
             ))}

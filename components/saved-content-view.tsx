@@ -18,6 +18,7 @@ import { Watermark } from '@/components/SecurityShield';
 import { cn, formatCurrency, formatDuration, getMediaUrl, imageUrls } from '@/lib/utils';
 import { useSavedContent, useSavedProducts } from '@/hooks/useContent';
 import type { Content, Product } from '@/services/feed';
+import { PAYMENTS_ENABLED } from '@/lib/features';
 
 type SavedTabId = 'images' | 'videos' | 'audios' | 'products';
 
@@ -116,7 +117,7 @@ function SavedMediaGrid({
             <p className="line-clamp-2 text-center text-[9px] font-medium leading-tight text-white sm:text-[10px]">
               {item.title}
             </p>
-            {isProduct && item.price != null ? (
+            {PAYMENTS_ENABLED && isProduct && item.price != null ? (
               <p className="mt-0.5 text-center text-[8px] font-semibold text-zinc-200 sm:text-[9px]">
                 {formatCurrency(item.price)}
               </p>

@@ -6,9 +6,10 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Loader2, CreditCard, Lock, Package, MessageSquare, Heart, Shield, LogIn, LogOut } from '@/components/ui/icons';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
+import { PAYMENTS_ENABLED } from '@/lib/features';
 
 const EVENT_CONFIG: Record<string, { icon: React.ElementType, label: string, color: string }> = {
-  subscription_purchased: { icon: CreditCard, label: 'Subscription', color: 'text-purple-400' },
+  subscription_purchased: { icon: CreditCard, label: 'Joined a creator', color: 'text-purple-400' },
   content_unlocked: { icon: Lock, label: 'Content Unlock', color: 'text-pink-400' },
   product_purchased: { icon: Package, label: 'Product', color: 'text-yellow-400' },
   message_paid: { icon: MessageSquare, label: 'Paid DM', color: 'text-blue-400' },
@@ -57,15 +58,15 @@ export default function ActivityPage() {
                   </div>
                   
                   <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-sm capitalize text-foreground">
-                      {item.event_type.replace(/_/g, ' ')}
+                    <p className="font-semibold text-sm first-letter:uppercase text-foreground">
+                      {config.label.replace(/_/g, ' ')}
                     </p>
                     <p className="text-xs text-muted-foreground">
                       {format(new Date(item.created_at), 'dd MMM yyyy, hh:mm a')}
                     </p>
                   </div>
 
-                  {item.amount && (
+                  {PAYMENTS_ENABLED && item.amount && (
                     <div className="text-right">
                       <p className="text-sm font-bold text-foreground">₹{item.amount}</p>
                     </div>

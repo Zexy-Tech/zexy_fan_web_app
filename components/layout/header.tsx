@@ -12,6 +12,7 @@ import { SignupModal } from '@/components/auth/signup-modal';
 import { NotificationBell } from '@/components/notifications/notification-bell';
 import { SubscribedLiveBar } from '@/components/live/subscribed-live-bar';
 import { ThemeSelectorGroup } from '@/components/theme-toggle';
+import { PAYMENTS_ENABLED } from '@/lib/features';
 
 const navItems = [
   { href: '/creators', label: 'Creators', icon: Users },
@@ -21,7 +22,7 @@ const navItems = [
   { href: '/messages', label: 'Messages', icon: MessageCircle },
   { href: '/notifications', label: 'Notifications', icon: Bell },
   { href: '/activity', label: 'Activity History', icon: History },
-  { href: '/billing', label: 'Billing & Invoices', icon: Receipt },
+  ...(PAYMENTS_ENABLED ? [{ href: '/billing', label: 'Billing & Invoices', icon: Receipt }] : []),
   { href: '/profile', label: 'Profile', icon: User },
 ];
 
