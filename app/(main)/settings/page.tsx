@@ -188,7 +188,7 @@ export default function SettingsPage() {
                     size="icon"
                     onClick={() => deactivateDevice.mutate(device.id)}
                     disabled={deactivateDevice.isPending}
-                    className="size-8 text-muted-foreground hover:bg-muted hover:text-rose-500"
+                    className="size-8 action-gradient-delete hover:bg-muted"
                     aria-label="Unregister device"
                     title="Unregister device"
                   >
@@ -214,7 +214,7 @@ const FONT_SIZES = [
 const NOTIFICATION_CATEGORIES = [
   { key: 'live_alerts_enabled', title: 'Creator live alerts', icon: Radio, tone: 'bg-rose-500/10 text-rose-500' },
   { key: 'content_updates_enabled', title: 'New content drops', icon: Video, tone: 'bg-purple-500/10 text-purple-500' },
-  { key: 'chat_notifications_enabled', title: 'Chat messages', icon: MessageSquare, tone: 'bg-blue-500/10 text-blue-500' },
+  { key: 'message_notifications_enabled', title: 'Messages', icon: MessageSquare, tone: 'bg-blue-500/10 text-blue-500' },
   { key: 'subscription_reminders_enabled', title: 'Subscriptions & renewals', icon: CreditCard, tone: 'bg-emerald-500/10 text-emerald-500' },
   { key: 'announcements_enabled', title: 'Platform announcements', icon: Sparkles, tone: 'bg-amber-500/10 text-amber-500' },
 ] as const;

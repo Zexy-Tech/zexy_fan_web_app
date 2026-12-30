@@ -271,7 +271,7 @@ export default function NotificationsPage() {
                   e.stopPropagation();
                   deleteNotification.mutate(item.id);
                 }}
-                className="absolute right-3 top-3 p-1.5 rounded-full text-muted-foreground opacity-0 group-hover:opacity-100 hover:bg-muted hover:text-rose-500"
+                className="absolute right-3 top-3 p-1.5 rounded-full action-gradient-delete opacity-0 group-hover:opacity-100 hover:bg-muted"
                 title="Dismiss"
               >
                 <Trash2 className="size-4" />

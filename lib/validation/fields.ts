@@ -60,7 +60,7 @@ export const clean = {
     collapseSpaces(v.replace(/[^A-Za-z .-]/g, '')).replace(/([.-]){2,}/g, '$1').slice(0, LIMITS.place.max),
   /** Search boxes: letters, digits, spaces and the few symbols handles/names use. */
   search: (v: string) => collapseSpaces(v.replace(/[^A-Za-z0-9 ._@'-]/g, '')).slice(0, LIMITS.search.max),
-  /** Free text (chat, notes): strip control chars, cap length; content itself is free-form. */
+  /** Free text (messages, notes): strip control chars, cap length; content itself is free-form. */
   text: (v: string, max: number = LIMITS.message.max) =>
     v.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').slice(0, max),
 };

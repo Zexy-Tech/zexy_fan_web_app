@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
 const navItems = [
   { href: '/creators', label: 'Creators', icon: Users },
   { href: '/subscriptions', label: 'My Creators', icon: CreditCard },
-  { href: '/chats', label: 'Chats', icon: MessageCircle },
+  { href: '/messages', label: 'Messages', icon: MessageCircle },
   { href: '/profile', label: 'Profile', icon: User },
 ];
 
@@ -16,8 +16,9 @@ export function BottomNav() {
   const pathname = usePathname();
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 border-t bg-background md:hidden">
-      <div className="flex items-center justify-around h-16">
+    <nav aria-label="Main"
+      className="fixed inset-x-4 bottom-2 z-40 mx-auto h-16 max-w-md rounded-full border border-foreground/10 bg-background/70 p-[3px] shadow-lg shadow-black/10 backdrop-blur-xl backdrop-saturate-150 dark:border-foreground/15 dark:bg-zinc-900/65 dark:shadow-black/40 md:hidden">
+      <div className="flex h-full">
         {navItems.map((item) => {
           const Icon = item.icon;
           const isActive =
@@ -33,13 +34,14 @@ export function BottomNav() {
             <Link
               key={item.href}
               href={item.href}
+              aria-current={isActive ? 'page' : undefined}
               className={cn(
-                'flex flex-col items-center justify-center flex-1 h-full gap-1 text-xs',
-                isActive ? 'text-primary' : 'text-muted-foreground hover:text-foreground'
+                'flex h-full min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-[10px] leading-[14px] text-foreground',
+                isActive ? 'bg-foreground/[0.09] font-bold dark:bg-foreground/[0.14]' : 'hover:bg-foreground/5'
               )}
             >
-              <Icon className="size-5" />
-              <span>{item.label}</span>
+              <Icon className="size-[23px]" aria-hidden />
+              <span className="max-w-full truncate px-1">{item.label}</span>
             </Link>
           );
         })}

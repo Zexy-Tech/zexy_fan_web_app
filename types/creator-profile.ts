@@ -30,7 +30,7 @@ export interface IntroConfig {
 export interface ActionButton {
   id: string;
   label: string;
-  type: 'brand_enquiry' | 'chat' | 'custom_link' | 'email';
+  type: 'brand_enquiry' | 'message' | 'custom_link' | 'email';
   action: string; // URL or action identifier
   icon?: string; // Icon name (lucide-react)
   style: 'primary' | 'secondary' | 'outline';

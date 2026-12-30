@@ -31,7 +31,7 @@ export interface NotificationPreferences {
   announcements_enabled: boolean;
   content_updates_enabled: boolean;
   live_alerts_enabled: boolean;
-  chat_notifications_enabled: boolean;
+  message_notifications_enabled: boolean;
   subscription_reminders_enabled: boolean;
   promotional_enabled: boolean;
   fcm_token?: string | null;
@@ -68,38 +68,6 @@ export interface FanNotificationListResponse {
   page: number;
   limit: number;
   items: FanNotificationItem[];
-}
-
-export interface AdminBulkNotificationRequest {
-  title: string;
-  body?: string;
-  description?: string;
-  action_url?: string;
-  targeted_ids?: number[];
-  city?: string | string[];
-  gender?: string | string[];
-  select_fan?: string | (number | string)[];
-  select_creator?: string | (number | string)[];
-}
-
-export interface AdminBulkNotificationResponse {
-  notification_id: number;
-  users_targeted: number;
-  notifications_queued: number;
-  status?: string;
-}
-
-export interface AdminNotificationHistoryItem {
-  id: number;
-  title: string;
-  body: string;
-  action_url?: string | null;
-  status: string;
-  users_targeted: number;
-  successful_sends: number;
-  failed_sends: number;
-  created_at: string;
-  sent_at?: string | null;
 }
 
 // ============================================================================
@@ -189,19 +157,6 @@ export const notificationService = {
 
   async deleteNotification(notificationId: number): Promise<{ status: string; message: string }> {
     const res = await apiClient.delete(`/api/v1/fan/notifications/${notificationId}`);
-    return res.data?.data ?? res.data;
-  },
-
-  // Admin Announcements
-  async sendAdminAnnouncement(payload: AdminBulkNotificationRequest): Promise<AdminBulkNotificationResponse> {
-    const res = await apiClient.post('/api/v1/admin/notifications', payload);
-    return res.data?.data ?? res.data;
-  },
-
-  async listAdminAnnouncements(page = 1, limit = 20): Promise<{ items: AdminNotificationHistoryItem[]; total: number }> {
-    const res = await apiClient.get('/api/v1/admin/notifications', {
-      params: { page, limit },
-    });
     return res.data?.data ?? res.data;
   },
 };

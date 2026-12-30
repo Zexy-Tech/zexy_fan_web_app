@@ -5,9 +5,11 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useResolvedSubscriptionRows } from '@/hooks/useResolvedSubscriptionRows';
 import { Input } from '@/components/ui/input';
-import { Loader2, MessageCircle, Image as ImageIcon, Video, Music, Package, Search, Users } from '@/components/ui/icons';
+import { Loader2, MessageCircle, Radio, Image as ImageIcon, Video, Music, Package, Search, Users } from '@/components/ui/icons';
 import { EmptyStatePlaceholder } from '@/components/ui/empty-state-placeholder';
+import { useCreatorLive } from '@/hooks/useLive';
 import { subscriptionAvatarSrc } from '@/lib/subscriptionUi';
+import { cn } from '@/lib/utils';
 import { toUserCode } from '@/lib/userCode';
 import type { ActiveSubscription } from '@/services/subscriptions';
 
@@ -33,12 +35,18 @@ function HollowBadge({
 
 function SubscribedCreatorRow({ sub }: { sub: ActiveSubscription }) {
   const avatarUrl = subscriptionAvatarSrc(sub.creator_avatar);
+  const live = useCreatorLive(sub.creator_uid);
 
   return (
     <div className="-mx-4 border-b border-border px-4 py-4 last:border-b-0 sm:-mx-0 sm:px-0">
       <div className="flex gap-3">
         <Link href={`/creator/${sub.creator_username || sub.creator_user_code || toUserCode(sub.creator_uid, 'creator')}`} className="flex min-w-0 flex-1 gap-3">
-          <div className="flex size-14 shrink-0 overflow-hidden rounded-full bg-gradient-to-br from-purple-500 to-pink-500 text-lg font-semibold text-white">
+          <div
+            className={cn(
+              'flex size-14 shrink-0 overflow-hidden rounded-full bg-gradient-to-br from-purple-500 to-pink-500 text-lg font-semibold text-white',
+              live && 'ring-2 ring-red-500 ring-offset-2 ring-offset-background'
+            )}
+          >
             {avatarUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={avatarUrl} alt="" className="h-full w-full object-cover" loading="lazy" decoding="async" />
@@ -59,10 +67,21 @@ function SubscribedCreatorRow({ sub }: { sub: ActiveSubscription }) {
           </div>
         </Link>
 
+        {live && (
+          <Link
+            href={`/live/${live.room_id}`}
+            className="flex h-10 shrink-0 items-center gap-1.5 self-start rounded-full bg-red-600 px-3 text-xs font-bold text-white hover:bg-red-700"
+            aria-label={`${sub.creator_name || 'Creator'} is live now. Watch`}
+          >
+            <Radio className="size-3.5" aria-hidden />
+            LIVE
+          </Link>
+        )}
+
         <Link
-          href={`/chats/${sub.creator_user_code || toUserCode(sub.creator_uid, 'creator')}`}
+          href={`/messages/${sub.creator_user_code || toUserCode(sub.creator_uid, 'creator')}`}
           className="flex size-10 shrink-0 items-center justify-center self-start rounded-full border border-border bg-transparent text-muted-foreground hover:bg-accent hover:text-foreground"
-          aria-label={`Chat with ${sub.creator_name}`}
+          aria-label={`Message ${sub.creator_name}`}
         >
           <MessageCircle className="size-5" strokeWidth={1.75} />
         </Link>
@@ -127,7 +146,7 @@ export default function MyCreatorsPage() {
         <EmptyStatePlaceholder
           icon={Users}
           title="You are not subscribed to any creators yet."
-          description="Subscribe to a creator to unlock their exclusive posts and chat with them."
+          description="Subscribe to a creator to unlock their exclusive posts and message them."
           action={{ label: 'Find creators to subscribe', href: '/creators' }}
         />
       ) : (

@@ -2,9 +2,6 @@ import axios from 'axios';
 import { ENV } from '@/constants/env';
 
 // Create axios instance
-if (typeof window !== 'undefined') {
-  console.log('[Axios] Initializing with baseURL:', ENV.API_BASE_URL);
-}
 export const apiClient = axios.create({
   baseURL: ENV.API_BASE_URL,
   headers: {
@@ -32,26 +29,26 @@ apiClient.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// Response interceptor - handle errors and token refresh
-let isRefreshing = false;
+/** Shared by every request that gets a 401: refreshing rotates the refresh token, so a second call would fail. */
+let refreshing: Promise<string> | null = null;
 
-interface FailedRequest {
-  resolve: (token: string | null) => void;
-  reject: (error: unknown) => void;
+async function refreshAccessToken(): Promise<string> {
+  // Plain axios, so a 401 here doesn't come back through the interceptor
+  const response = await axios.post(`${ENV.API_BASE_URL}/api/v1/auth/token/refresh`, {
+    refresh_token: localStorage.getItem('refresh_token'),
+    session_token: localStorage.getItem('session_token'),
+  }, { timeout: 15000 });
+  const { access_token, refresh_token } = response.data.data ?? response.data;
+  localStorage.setItem('auth_token', access_token);
+  localStorage.setItem('refresh_token', refresh_token);
+  return access_token;
 }
 
-let failedQueue: FailedRequest[] = [];
-
-const processQueue = (error: unknown, token: string | null = null) => {
-  failedQueue.forEach((prom) => {
-    if (error) {
-      prom.reject(error);
-    } else {
-      prom.resolve(token);
-    }
-  });
-  failedQueue = [];
-};
+function endSession() {
+  ['auth_token', 'refresh_token', 'session_token', 'auth_user'].forEach((k) => localStorage.removeItem(k));
+  window.dispatchEvent(new CustomEvent('session-expired'));
+  if (window.location.pathname !== '/login') window.location.href = '/login';
+}
 
 apiClient.interceptors.response.use(
   (response) => {
@@ -77,92 +74,32 @@ apiClient.interceptors.response.use(
     // Do NOT trigger token refresh or global 401 session wipe for auth verification endpoints or delete profile
     const isAuthOrDeleteEndpoint =
       originalRequest?.url?.includes('/api/v1/auth/google') ||
-      originalRequest?.url?.includes('/api/v1/auth/token/refresh') ||
-      originalRequest?.url?.includes('/api/v1/auth/refresh') ||
       (originalRequest?.url?.includes('/api/v1/common/profile') && originalRequest?.method?.toLowerCase() === 'delete');
 
     if (isAuthOrDeleteEndpoint) {
       return Promise.reject(error);
     }
 
-    // 1. Handle 401 Unauthorized with token refresh
-    if (status === 401 && !originalRequest._retry) {
-      if (isRefreshing) {
-        return new Promise((resolve, reject) => {
-          failedQueue.push({ resolve, reject });
-        })
-          .then((token) => {
-            originalRequest.headers['Authorization'] = 'Bearer ' + token;
-            return apiClient(originalRequest);
-          })
-          .catch((err) => {
-            return Promise.reject(err);
-          });
-      }
+    // Other 403s ("subscribe to see this") are ordinary answers, not the end of the session
+    const deactivated = status === 403 && String(error.response?.data?.message ?? '').startsWith('AUTH_005');
+    if (deactivated) endSession();
 
+    if (status === 401) {
+      if (originalRequest._retry || !localStorage.getItem('refresh_token') || !localStorage.getItem('session_token')) {
+        endSession();
+        return Promise.reject(error);
+      }
       originalRequest._retry = true;
-      isRefreshing = true;
-
-      const refreshToken = localStorage.getItem('refresh_token');
-      const sessionToken = localStorage.getItem('session_token');
-
-      if (refreshToken && sessionToken) {
-        try {
-          console.log('[Axios] Attempting token refresh...');
-          // Use basic axios to avoid interceptor loop
-          const response = await axios.post(`${ENV.API_BASE_URL}/api/v1/auth/token/refresh`, {
-            refresh_token: refreshToken,
-            session_token: sessionToken,
-          });
-
-          // Support both wrapped { success: true, data: {} } and flat response
-          const tokenData = response.data.data || response.data;
-          const { access_token, refresh_token: newRefreshToken } = tokenData;
-
-          localStorage.setItem('auth_token', access_token);
-          localStorage.setItem('refresh_token', newRefreshToken);
-
-          apiClient.defaults.headers.common['Authorization'] = 'Bearer ' + access_token;
-          originalRequest.headers['Authorization'] = 'Bearer ' + access_token;
-
-          processQueue(null, access_token);
-          console.log('[Axios] Token refresh successful');
-          return apiClient(originalRequest);
-        } catch (refreshError) {
-          console.error('[Axios] Token refresh failed:', refreshError);
-          processQueue(refreshError, null);
-          
-          // Refresh failed - complete logout
-          localStorage.removeItem('auth_token');
-          localStorage.removeItem('refresh_token');
-          localStorage.removeItem('session_token');
-          localStorage.removeItem('auth_user');
-          window.dispatchEvent(new CustomEvent('session-expired'));
-          
-          if (window.location.pathname !== '/login') {
-            window.location.href = '/login';
-          }
-          return Promise.reject(refreshError);
-        } finally {
-          isRefreshing = false;
-        }
+      try {
+        refreshing ??= refreshAccessToken().finally(() => { refreshing = null; });
+        await refreshing;
+      } catch (refreshError) {
+        // Only a refusal by the server ends the session; offline or a 5xx must not log anyone out
+        const refused = axios.isAxiosError(refreshError) ? refreshError.response?.status : undefined;
+        if (refused && refused < 500 && refused !== 429) endSession();
+        return Promise.reject(refreshError);
       }
-    }
-
-    // 2. Handle 403 or 401 where refresh is not possible
-    if (status === 403 || status === 401) {
-      localStorage.removeItem('auth_token');
-      localStorage.removeItem('refresh_token');
-      localStorage.removeItem('session_token');
-      localStorage.removeItem('auth_user');
-      
-      // Dispatch session expired event
-      window.dispatchEvent(new CustomEvent('session-expired'));
-      
-      // Redirect to login
-      if (window.location.pathname !== '/login') {
-        window.location.href = '/login';
-      }
+      return apiClient(originalRequest); // the request interceptor adds the new token
     }
 
     return Promise.reject(error);

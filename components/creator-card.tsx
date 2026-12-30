@@ -10,6 +10,7 @@ import { Creator } from '@/services/feed';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Users, CheckCircle2, Radio } from '@/components/ui/icons';
+import { useCreatorLive } from '@/hooks/useLive';
 import { cn, getMediaUrl, isPublicMedia } from '@/lib/utils';
 
 interface CreatorCardProps {
@@ -49,10 +50,12 @@ function formatCategory(slug: string | null): string | null {
  */
 export function CreatorCard({ creator, className }: CreatorCardProps) {
   const categoryDisplay = formatCategory(creator.category);
+  const isLive = !!useCreatorLive(creator.id);
 
   return (
     <Card className={cn(
       'overflow-hidden hover:shadow-lg cursor-pointer relative',
+      isLive && 'ring-2 ring-red-500',
       className
     )}>
       <CardContent className="p-0">
@@ -79,7 +82,7 @@ export function CreatorCard({ creator, className }: CreatorCardProps) {
           
           {/* Status Badges Overlay */}
           <div className="absolute top-2 right-2 flex flex-col gap-1.5 items-end">
-            {creator.is_live && (
+            {isLive && (
               <Badge className="bg-red-500 hover:bg-red-600 text-white border-none">
                 <Radio className="size-3 mr-1" />
                 LIVE

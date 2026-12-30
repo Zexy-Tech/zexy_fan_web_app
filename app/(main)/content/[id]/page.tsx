@@ -5,12 +5,13 @@ import { useParams } from 'next/navigation';
 import { useContentDetail, useLikeContent, useSaveContent } from '@/hooks/useContent';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Loader2, ArrowLeft, Heart, Bookmark, MessageCircle, Share2 } from '@/components/ui/icons';
-import { formatCurrency, formatDate, cn, getMediaUrl } from '@/lib/utils';
+import { Loader2, ArrowLeft, Heart, Bookmark, Lock, MessageCircle, Share2 } from '@/components/ui/icons';
+import { formatDate, cn, getMediaUrl, imageUrls } from '@/lib/utils';
 import { toUserCode } from '@/lib/userCode';
 import Link from 'next/link';
 import Image from 'next/image';
 import { VideoPlayer } from '@/components/content/video-player';
+import { PhotoRow } from '@/components/content/photo-row';
 import { Watermark } from '@/components/SecurityShield';
 
 export default function ContentDetailPage() {
@@ -38,6 +39,8 @@ export default function ContentDetailPage() {
     );
   }
 
+  const isAudio = content.type === 'audio';
+  const images = imageUrls(content.media);
   const isVideo = content.type === 'video' || content.media?.[0]?.media_type === 'video';
 
   return (
@@ -83,7 +86,7 @@ export default function ContentDetailPage() {
             {content.is_locked ? (
               <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/80 backdrop-blur-md">
                 <div className="p-4 bg-white/10 rounded-full mb-4">
-                   <Bookmark className="size-10 text-white" />
+                   <Lock className="size-10 text-white" />
                 </div>
                 <p className="text-white text-lg font-semibold mb-1">Content Locked</p>
                 <p className="text-white/60 text-sm max-w-[200px] text-center">Please join this creator to unlock this premium content.</p>
@@ -96,6 +99,10 @@ export default function ContentDetailPage() {
                     poster={getMediaUrl(content.thumbnail_url) || undefined}
                     className="w-full h-full"
                   />
+                ) : isAudio ? (
+                  <audio src={getMediaUrl(content.url) || ''} controls className="w-full px-4" />
+                ) : images.length > 1 ? (
+                  <PhotoRow images={images} alt={content.title} />
                 ) : (
                   <Image
                     src={getMediaUrl(content.url) || ''}
@@ -125,7 +132,7 @@ export default function ContentDetailPage() {
             <Button
               variant="ghost"
               size="sm"
-              className={cn("flex items-center gap-2", content.is_saved && "text-blue-500 hover:text-blue-600")}
+              className={cn("flex items-center gap-2", content.is_saved && "text-action-save hover:text-action-save")}
               onClick={() => saveMutation.mutate({ contentId: content.id, saved: !content.is_saved })}
               disabled={saveMutation.isPending}
             >
@@ -157,7 +164,7 @@ export default function ContentDetailPage() {
           <div className="grid grid-cols-2 gap-y-4 gap-x-8 pt-6 border-t border-border/30">
             <div>
               <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-0.5">Type</p>
-              <p className="text-sm font-medium capitalize">{isVideo ? 'Video' : 'Image'}</p>
+              <p className="text-sm font-medium capitalize">{isVideo ? 'Video' : isAudio ? 'Audio' : 'Photo'}</p>
             </div>
             {content.duration_seconds && (
               <div>
@@ -165,16 +172,6 @@ export default function ContentDetailPage() {
                 <p className="text-sm font-medium">
                   {Math.floor(content.duration_seconds / 60)}:{(content.duration_seconds % 60).toString().padStart(2, '0')}
                 </p>
-              </div>
-            )}
-            <div>
-              <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-0.5">Visibility</p>
-              <p className="text-sm font-medium capitalize">{content.visibility}</p>
-            </div>
-            {content.is_paid && (
-              <div>
-                <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-0.5">Price</p>
-                <p className="text-sm font-medium text-primary">{formatCurrency(content.price || 0)}</p>
               </div>
             )}
           </div>

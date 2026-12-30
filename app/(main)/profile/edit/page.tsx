@@ -244,7 +244,7 @@ export default function EditProfilePage() {
                     )}
                   </span>
                   <span
-                    className="pointer-events-none absolute bottom-0 right-0 z-10 flex size-9 items-center justify-center rounded-full border-2 border-background bg-primary text-primary-foreground shadow-md"
+                    className="pointer-events-none absolute bottom-0 right-0 z-10 flex size-9 items-center justify-center rounded-full border-2 border-background bg-background action-gradient-edit shadow-md"
                     aria-hidden
                   >
                     <Pencil className="size-4" />

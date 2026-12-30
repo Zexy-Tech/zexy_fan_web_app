@@ -62,6 +62,12 @@ const config: Config = {
           DEFAULT: 'hsl(var(--accent))',
           foreground: 'hsl(var(--accent-foreground))',
         },
+        action: {
+          create: 'hsl(var(--action-create))',
+          edit: 'hsl(var(--action-edit))',
+          save: 'hsl(var(--action-save))',
+          delete: 'hsl(var(--action-delete))',
+        },
         popover: {
           DEFAULT: 'hsl(var(--popover))',
           foreground: 'hsl(var(--popover-foreground))',

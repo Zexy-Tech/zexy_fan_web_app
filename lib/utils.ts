@@ -44,6 +44,14 @@ export function isPublicMedia(src: string | null | undefined): boolean {
   return !!src && /\/media\/(public|avatars)\//.test(src);
 }
 
+/** Loadable URLs of a post's photos, in order. */
+export function imageUrls(media?: { url: string | null; media_type: string }[] | null): string[] {
+  return (media ?? [])
+    .filter((m) => m.media_type === 'image')
+    .map((m) => getMediaUrl(m.url))
+    .filter((u): u is string => Boolean(u));
+}
+
 export function getMediaUrl(path: string | null | undefined): string | null {
   if (!path) return null;
   const baseUrl = (process.env.NEXT_PUBLIC_API_BASE_URL || 'https://api.zexy.live').replace(/\/+$/, '');

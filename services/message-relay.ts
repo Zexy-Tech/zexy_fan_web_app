@@ -2,13 +2,13 @@ import type { Unsubscribe } from 'firebase/firestore';
 import { getFirestoreDb } from '@/lib/firebase';
 
 /**
- * Firestore is a relay only — it never holds messages. The API bumps `chat_relay/{uid}` = { ts } on every
- * chat change for both participants; we listen to our own doc and the caller refetches from the API (MySQL).
+ * Firestore is a relay only — it never holds messages. The API bumps `message_relay/{uid}` = { ts } on every
+ * message change for both participants; we listen to our own doc and the caller refetches from the API (MySQL).
  *
  * Loads Firestore on first use (keeps the SDK out of page bundles) and returns a cleanup function right
  * away, so callers' effects can unsubscribe whether or not the listener has attached yet.
  */
-export function subscribeToChatRelay(
+export function subscribeToMessageRelay(
   currentUid: number,
   onPing: () => void,
   onError?: (error: Error) => void
@@ -20,7 +20,7 @@ export function subscribeToChatRelay(
       if (cancelled || !db) return;
       let first = true;
       unsub = fs.onSnapshot(
-        fs.doc(db, 'chat_relay', String(currentUid)),
+        fs.doc(db, 'message_relay', String(currentUid)),
         () => {
           // The first snapshot is the current state, not a change — the queries already loaded from the API.
           if (first) {
@@ -31,7 +31,7 @@ export function subscribeToChatRelay(
         },
         (error) => {
           if (onError) onError(error);
-          else console.warn('[ChatRelay] listener error:', error);
+          else console.warn('[MessageRelay] listener error:', error);
         }
       );
     })

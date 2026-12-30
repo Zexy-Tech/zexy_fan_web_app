@@ -33,7 +33,7 @@ export interface Message {
   is_deleted?: boolean;
 }
 
-export interface Conversation {
+export interface Thread {
   other_user_id: number;
   other_user_code?: string;
   other_user_name: string | null;
@@ -49,9 +49,9 @@ export interface Conversation {
 // ============================================================================
 
 export const messageService = {
-  /** Latest Message per thread (API: GET fan/messages/conversations). */
-  getConversations: async (): Promise<Message[]> => {
-    const response = await apiClient.get('/api/v1/fan/messages/conversations');
+  /** Latest Message per thread (API: GET fan/messages/threads). */
+  getThreads: async (): Promise<Message[]> => {
+    const response = await apiClient.get('/api/v1/fan/messages/threads');
     return response.data.data;
   },
 
@@ -89,33 +89,10 @@ export const messageService = {
   },
 
   /**
-   * Clear chat history with a creator
+   * Clear all messages with a creator
    */
-  clearChat: async (creatorId: number): Promise<void> => {
-    await apiClient.delete(`/api/v1/fan/messages/chat/${creatorId}`);
-  },
-
-  /**
-   * Upload media for a message
-   */
-  uploadMedia: async (file: File): Promise<{ url: string; mime_type: string; size_bytes: number }> => {
-    const formData = new FormData();
-    formData.append('file', file);
-    const response = await apiClient.post('/api/v1/fan/messages/upload', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' }
-    });
-    return response.data;
-  },
-
-  /**
-   * Send media message
-   */
-  sendMediaMessage: async (creatorId: number, params: { message_type: string; media_url: string; media_mime_type: string; media_size_bytes: number; body?: string }): Promise<Message> => {
-    const response = await apiClient.post('/api/v1/fan/messages/send/media', {
-      receiver_uid: creatorId,
-      ...params,
-    });
-    return response.data.data;
+  clearThread: async (creatorId: number): Promise<void> => {
+    await apiClient.delete(`/api/v1/fan/messages/thread/${creatorId}`);
   },
 
   /** Signed URL for rendering protected media in a message bubble. */

@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useAuthContext } from '@/hooks/useAuth';
 import { useFanCommonProfile } from '@/hooks/useFanCommonProfile';
 import { Button } from '@/components/ui/button';
-import { Bookmark, Crown, Loader2, PenLine, Settings, Sparkles, Trash2, User } from '@/components/ui/icons';
+import { Bookmark, Crown, Loader2, Pencil, Settings, Sparkles, Trash2, User } from '@/components/ui/icons';
 import { getMediaUrl } from '@/lib/utils';
 
 function formatRole(role: string | null | undefined) {
@@ -108,7 +108,7 @@ export default function ProfilePage() {
         className="-mx-1 flex items-center gap-3 rounded-md px-1 py-3 hover:bg-muted/70"
       >
         <div className="flex size-10 shrink-0 items-center justify-center rounded-full border border-border bg-muted text-foreground">
-          <Bookmark className="size-5 text-foreground" aria-hidden />
+          <Bookmark className="size-5 text-action-save" aria-hidden />
         </div>
         <div className="min-w-0 flex-1">
           <p className="font-semibold leading-tight text-foreground">Saved</p>
@@ -136,8 +136,8 @@ export default function ProfilePage() {
           href="/profile/edit"
           className="-mx-1 flex items-center gap-3 rounded-md px-1 py-3 hover:bg-muted/70"
         >
-          <div className="flex size-10 shrink-0 items-center justify-center rounded-full border border-border bg-muted text-foreground">
-            <PenLine className="size-5 text-foreground" aria-hidden />
+          <div className="flex size-10 shrink-0 items-center justify-center rounded-full border border-border action-gradient-edit">
+            <Pencil className="size-5" aria-hidden />
           </div>
           <div className="min-w-0 flex-1">
             <p className="font-semibold leading-tight text-foreground">Edit profile</p>
@@ -175,8 +175,8 @@ export default function ProfilePage() {
         href="/profile/delete-account"
         className="-mx-1 flex items-center gap-3 rounded-md px-1 py-3 hover:bg-muted/70"
       >
-        <div className="flex size-10 shrink-0 items-center justify-center rounded-full border border-border bg-muted text-foreground">
-          <Trash2 className="size-5 text-foreground" aria-hidden />
+        <div className="flex size-10 shrink-0 items-center justify-center rounded-full border border-border action-gradient-delete">
+          <Trash2 className="size-5" aria-hidden />
         </div>
         <div className="min-w-0 flex-1">
           <p className="font-semibold leading-tight text-foreground">Delete account</p>

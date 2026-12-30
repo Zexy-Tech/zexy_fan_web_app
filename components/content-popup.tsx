@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { cn, formatCurrency } from '@/lib/utils';
 import { contentEngagementService } from '@/services/contentEngagement';
 import { VideoPlayer } from '@/components/content/video-player';
+import { PhotoRow } from '@/components/content/photo-row';
 
 export interface ContentPopupProps {
   open: boolean;
@@ -14,6 +15,8 @@ export interface ContentPopupProps {
   /** Top-left title (Instagram-style header). */
   title: string;
   imageSrc: string;
+  /** All photos of the post; two or more are shown as a swipeable row. */
+  images?: string[];
   /** Optional: show a playable video instead of an image. */
   videoSrc?: string;
   /** Optional: show a playable audio player (image can still be used as cover). */
@@ -52,6 +55,8 @@ export interface ContentPopupProps {
   description?: string;
   /** Optional price for products. */
   price?: number;
+  /** Optional category for products. */
+  category?: string;
   /** Is this a product? */
   isProduct?: boolean;
 }
@@ -69,6 +74,7 @@ export function ContentPopup({
   onClose,
   title,
   imageSrc,
+  images = [],
   videoSrc,
   audioSrc,
   imageAlt = '',
@@ -83,6 +89,7 @@ export function ContentPopup({
   panelClassName,
   description,
   price,
+  category,
   isProduct = false,
 }: ContentPopupProps) {
   const [liked, setLiked] = useState(false);
@@ -248,7 +255,9 @@ export function ContentPopup({
               />
             ) : (
               <>
-                {imageSrc ? (
+                {images.length > 1 ? (
+                  <PhotoRow images={images} alt={imageAlt || title} />
+                ) : imageSrc ? (
                   /* eslint-disable-next-line @next/next/no-img-element */
                   <img
                     src={imageSrc}
@@ -310,7 +319,7 @@ export function ContentPopup({
                 onClick={toggleSaved}
               >
                 <Bookmark
-                  className={cn('size-7', saved && 'fill-white text-white')}
+                  className={cn('size-7', saved && 'dark fill-current text-action-save')}
                   strokeWidth={saved ? 0 : 1.75}
                 />
               </Button>
@@ -352,6 +361,14 @@ export function ContentPopup({
 
             {showProductFooter ? (
               <div className="flex flex-col gap-2 border-t border-white/10 px-4 pb-3 pt-3">
+                {category && (
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-bold uppercase tracking-widest text-zinc-500">Category</span>
+                    <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-semibold capitalize text-zinc-200">
+                      {category}
+                    </span>
+                  </div>
+                )}
                 {price !== undefined && (
                   <div className="flex items-center justify-between mb-1">
                     <span className="text-[10px] font-bold uppercase tracking-widest text-zinc-500">Price</span>

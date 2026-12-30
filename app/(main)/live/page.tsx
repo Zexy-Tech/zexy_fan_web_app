@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useActiveLives } from '@/hooks/useLive';
-import { Radio, Loader2, Users, PlayCircle } from '@/components/ui/icons';
+import { Lock, Radio, Loader2, Users, PlayCircle } from '@/components/ui/icons';
 import Image from 'next/image';
 import { getMediaUrl } from '@/lib/utils';
 import { Card, CardContent } from '@/components/ui/card';
@@ -84,6 +84,12 @@ export default function LiveListingPage() {
                       <Users className="size-3" />
                       {live.viewer_count}
                     </Badge>
+                    {live.subscribers_only && (
+                      <Badge className="bg-black/60 text-white border-none backdrop-blur-sm px-2 py-0.5 text-[10px] flex items-center gap-1">
+                        <Lock className="size-3" />
+                        Subscribers
+                      </Badge>
+                    )}
                   </div>
 
                   <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100">
@@ -109,7 +115,7 @@ export default function LiveListingPage() {
                     )}
                   </div>
                   <div className="min-w-0">
-                    <h3 className="font-semibold truncate text-zinc-100">{live.creator_name || 'Creator'}</h3>
+                    <h3 className="font-semibold truncate text-foreground">{live.creator_name || 'Creator'}</h3>
                     <p className="text-xs text-zinc-500 truncate">@{live.creator_username || 'username'}</p>
                   </div>
                 </div>

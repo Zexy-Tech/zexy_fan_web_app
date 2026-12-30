@@ -74,6 +74,7 @@ export interface Product {
   name: string;
   description: string;
   price: number;
+  category: 'digital' | 'fashion' | 'art' | 'fitness' | 'other';
   image_urls: string[] | null;
   likes_count: number;
   saves_count: number;

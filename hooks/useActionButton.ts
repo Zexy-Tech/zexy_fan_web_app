@@ -12,7 +12,7 @@ import { ActionButton } from '@/types/creator-profile';
 import { toast } from '@/lib/toast';
 
 export interface UseActionButtonOptions {
-  /** When set, chat buttons open `/messages/{creatorId}` instead of raw `action`. */
+  /** When set, message buttons open `/messages/{creatorId}` instead of raw `action`. */
   creatorId?: number;
 }
 
@@ -28,12 +28,12 @@ export function useActionButton(options?: UseActionButtonOptions) {
   const creatorId = options?.creatorId;
 
   const handleButtonClick = (button: ActionButton) => {
-    if (button.type === 'chat' && !isAuthenticated) {
-      const chatPath =
+    if (button.type === 'message' && !isAuthenticated) {
+      const messagesPath =
         creatorId != null ? `/messages/${creatorId}` : button.action.startsWith('/')
           ? button.action
           : '/messages';
-      push(`/login?next=${encodeURIComponent(chatPath)}`);
+      push(`/login?next=${encodeURIComponent(messagesPath)}`);
       return;
     }
 
@@ -44,10 +44,10 @@ export function useActionButton(options?: UseActionButtonOptions) {
         window.location.href = `mailto:${button.action}`;
         break;
 
-      case 'chat': {
+      case 'message': {
         if (creatorId != null) {
           push(`/messages/${creatorId}`);
-        } else if (button.action && button.action !== 'chat') {
+        } else if (button.action && button.action !== 'message') {
           push(button.action.startsWith('/') ? button.action : `/${button.action}`);
         } else {
           push('/messages');

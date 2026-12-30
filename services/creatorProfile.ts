@@ -106,22 +106,4 @@ export const creatorProfileService = {
       };
     }
   },
-
-  /**
-   * Update profile configuration
-   * 
-   * @param creatorId - Creator ID
-   * @param config - Partial profile configuration to update
-   * @returns Updated profile configuration
-   */
-  updateProfileConfig: async (
-    creatorId: number,
-    config: Partial<CreatorProfileConfig>
-  ): Promise<CreatorProfileConfig> => {
-    const response = await apiClient.put(
-      `/api/v1/creators/${creatorId}/profile-config`,
-      config
-    );
-    return response.data.data;
-  },
 };

@@ -254,7 +254,7 @@ export function NotificationCenter({ isOpen, onClose }: NotificationCenterProps)
                     e.stopPropagation();
                     deleteNotification.mutate(item.id);
                   }}
-                  className="absolute right-2 top-2 p-1 text-muted-foreground opacity-0 group-hover:opacity-100 hover:text-rose-500"
+                  className="absolute right-2 top-2 rounded-full p-1 action-gradient-delete opacity-0 group-hover:opacity-100"
                   title="Dismiss notification"
                 >
                   <Trash2 className="size-3.5" />

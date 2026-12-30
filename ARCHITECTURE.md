@@ -113,7 +113,7 @@ Subscriptions:
 - POST /api/v1/fan/subscriptions/{id}/cancel
 
 Messages:
-- GET  /api/v1/fan/messages/conversations
+- GET  /api/v1/fan/messages/threads
 - GET  /api/v1/fan/messages/thread/{creator_id}
 - POST /api/v1/fan/messages/send
 - POST /api/v1/common/messages/{id}/read

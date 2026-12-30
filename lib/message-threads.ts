@@ -1,14 +1,14 @@
-import type { Conversation, Message } from '@/services/messages';
+import type { Thread, Message } from '@/services/messages';
 import { toUserCode } from '@/lib/userCode';
 
 /**
- * Fan /messages/conversations API returns the latest Message per thread (enriched).
+ * Fan /messages/threads API returns the latest Message per thread (enriched).
  * Map to the list row shape used by the Messages index UI.
  */
-export function mapMessageToConversationPreview(
+export function mapMessageToThread(
   m: Message,
   currentUserId: number
-): Conversation {
+): Thread {
   const iAmSender = m.sender_uid === currentUserId;
   const otherId = iAmSender ? m.receiver_uid : m.sender_uid;
   const otherName = iAmSender ? m.receiver_name : m.sender_name;

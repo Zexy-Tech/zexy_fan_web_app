@@ -95,7 +95,7 @@ The app automatically detects iOS and standalone status:
 Fans can toggle specific notification categories in **Settings**:
 - **Creator Live Alerts (`live_alerts_enabled`):** Broadcasts when followed creators start streaming.
 - **New Content Drops (`content_updates_enabled`):** Posts, media, and feed drops.
-- **Chat Messages (`chat_notifications_enabled`):** Direct 1-on-1 replies and creator messages.
+- **Messages (`message_notifications_enabled`):** Direct 1-on-1 replies and creator messages.
 - **Subscriptions & Renewals (`subscription_reminders_enabled`):** Billing confirmation and renewal alerts.
 - **Platform Announcements (`announcements_enabled`):** Admin announcements and feature news.
 

@@ -1,5 +1,43 @@
 /* eslint-disable no-undef */
 // Firebase Messaging Service Worker for Zexy Fan Web App
+
+// Registered before Firebase is loaded: its own click handler stops all later ones.
+// Handle notification click to navigate to the target deep link or focus an existing window
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+
+  const targetUrl =
+    event.notification.data?.action_url ||
+    event.notification.data?.FCM_MSG?.data?.action_url || // shown by Firebase itself
+    event.notification.data?.click_action ||
+    '/';
+
+  const resolvedUrl = new URL(targetUrl, self.location.origin).href;
+
+  event.waitUntil(
+    clients
+      .matchAll({ type: 'window', includeUncontrolled: true })
+      .then((windowClients) => {
+        // Check if there is already a window open with this app
+        for (const client of windowClients) {
+          if (client.url.startsWith(self.location.origin) && 'focus' in client) {
+            // Navigate existing window to target deep link and focus it
+            if ('navigate' in client) {
+              return client.navigate(resolvedUrl).then((navigatedClient) => {
+                return (navigatedClient || client).focus();
+              });
+            }
+            return client.focus();
+          }
+        }
+        // If no window is open, open a new one
+        if (clients.openWindow) {
+          return clients.openWindow(resolvedUrl);
+        }
+      })
+  );
+});
+
 importScripts('https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js');
 importScripts('https://www.gstatic.com/firebasejs/10.13.0/firebase-messaging-compat.js');
 
@@ -31,7 +69,7 @@ self.addEventListener('activate', (event) => {
 
 // Handle background messages
 messaging.onBackgroundMessage((payload) => {
-  console.log('[firebase-messaging-sw.js] Received background message:', payload);
+  if (payload.notification) return; // Firebase shows these itself; showing it here too would double it
 
   const notificationTitle =
     payload.notification?.title ||
@@ -60,39 +98,4 @@ messaging.onBackgroundMessage((payload) => {
   };
 
   return self.registration.showNotification(notificationTitle, notificationOptions);
-});
-
-// Handle notification click to navigate to the target deep link or focus an existing window
-self.addEventListener('notificationclick', (event) => {
-  event.notification.close();
-
-  const targetUrl =
-    event.notification.data?.action_url ||
-    event.notification.data?.click_action ||
-    '/';
-
-  const resolvedUrl = new URL(targetUrl, self.location.origin).href;
-
-  event.waitUntil(
-    clients
-      .matchAll({ type: 'window', includeUncontrolled: true })
-      .then((windowClients) => {
-        // Check if there is already a window open with this app
-        for (const client of windowClients) {
-          if (client.url.startsWith(self.location.origin) && 'focus' in client) {
-            // Navigate existing window to target deep link and focus it
-            if ('navigate' in client) {
-              return client.navigate(resolvedUrl).then((navigatedClient) => {
-                return (navigatedClient || client).focus();
-              });
-            }
-            return client.focus();
-          }
-        }
-        // If no window is open, open a new one
-        if (clients.openWindow) {
-          return clients.openWindow(resolvedUrl);
-        }
-      })
-  );
 });

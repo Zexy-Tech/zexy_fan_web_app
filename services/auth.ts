@@ -92,15 +92,6 @@ export const authService = {
   },
 
   /**
-   * Refresh JWT token
-   * POST /api/v1/auth/refresh
-   */
-  refreshToken: async (data: { refresh_token: string; session_token: string }): Promise<AuthTokens> => {
-    const response = await apiClient.post('/api/v1/auth/refresh', data);
-    return response.data?.data ?? response.data;
-  },
-
-  /**
    * Get current user profile
    */
   getMe: async (): Promise<User> => {

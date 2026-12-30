@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it } from 'vitest';
-import type { InternalAxiosRequestConfig } from 'axios';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import axios, { AxiosError, type InternalAxiosRequestConfig } from 'axios';
 import { apiClient } from '@/lib/axios';
 
 let seen: InternalAxiosRequestConfig | undefined;
@@ -32,5 +32,55 @@ describe('apiClient request interceptor', () => {
       data: { success: false, message: 'USER_404 - 404 - Not found' }, status: 200, statusText: 'OK', headers: {}, config,
     });
     await expect(apiClient.get('/x')).rejects.toThrow('USER_404 - 404 - Not found');
+  });
+});
+
+describe('apiClient session handling', () => {
+  const fail = (config: InternalAxiosRequestConfig, status: number, message = '') =>
+    Promise.reject(new AxiosError('x', undefined, config, undefined, {
+      data: { success: false, message }, status, statusText: '', headers: {}, config,
+    }));
+  const login = () => ['auth_token', 'refresh_token', 'session_token'].forEach((k) => localStorage.setItem(k, 'old'));
+  const loggedIn = () => localStorage.getItem('refresh_token') !== null;
+
+  beforeEach(() => { window.history.pushState({}, '', '/login'); login(); });
+  afterEach(() => vi.restoreAllMocks());
+
+  it('a 403 on one screen keeps the session; a deactivated account ends it', async () => {
+    apiClient.defaults.adapter = (c) => fail(c, 403, 'LIVE_003 - 403 - Subscribers only');
+    await expect(apiClient.get('/x')).rejects.toBeTruthy();
+    expect(loggedIn()).toBe(true);
+    apiClient.defaults.adapter = (c) => fail(c, 403, 'AUTH_005 - 403 - Account deactivated');
+    await expect(apiClient.get('/x')).rejects.toBeTruthy();
+    expect(loggedIn()).toBe(false);
+  });
+
+  it('parallel 401s share one refresh and are retried with the new token', async () => {
+    const post = vi.spyOn(axios, 'post').mockResolvedValue({ data: { data: { access_token: 'new', refresh_token: 'r2' } } });
+    apiClient.defaults.adapter = async (config) =>
+      config.headers.get('Authorization') === 'Bearer new'
+        ? { data: { success: true, data: 'ok' }, status: 200, statusText: 'OK', headers: {}, config }
+        : fail(config, 401);
+    const all = await Promise.all([apiClient.get('/a'), apiClient.get('/b'), apiClient.get('/c')]);
+    expect(all.map((r) => r.status)).toEqual([200, 200, 200]);
+    expect(post).toHaveBeenCalledTimes(1);
+  });
+
+  it('losing the network during a refresh does not log out; a refused refresh does', async () => {
+    apiClient.defaults.adapter = (c) => fail(c, 401);
+    const post = vi.spyOn(axios, 'post').mockRejectedValue(new AxiosError('Network Error'));
+    await expect(apiClient.get('/x')).rejects.toBeTruthy();
+    expect(loggedIn()).toBe(true);
+    post.mockImplementation(() => fail({} as InternalAxiosRequestConfig, 401));
+    await expect(apiClient.get('/x')).rejects.toBeTruthy();
+    expect(loggedIn()).toBe(false);
+  });
+
+  it('a request that is still 401 after a refresh gives up instead of looping', async () => {
+    const post = vi.spyOn(axios, 'post').mockResolvedValue({ data: { data: { access_token: 'new', refresh_token: 'r2' } } });
+    apiClient.defaults.adapter = (c) => fail(c, 401);
+    await expect(apiClient.get('/x')).rejects.toBeTruthy();
+    expect(post).toHaveBeenCalledTimes(1);
+    expect(loggedIn()).toBe(false);
   });
 });

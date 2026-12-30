@@ -86,7 +86,7 @@ export default function DeleteAccountPage() {
       <div>
         <Link
           href="/profile"
-          className="inline-flex items-center gap-2 text-sm text-zinc-400 hover:text-white"
+          className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
         >
           <ArrowLeft className="size-4" />
           Back to Profile
@@ -95,22 +95,22 @@ export default function DeleteAccountPage() {
 
       {/* Header */}
       <div className="space-y-1">
-        <h1 className="text-2xl font-bold tracking-tight text-white flex items-center gap-2">
-          <Trash2 className="size-6 text-red-500" />
+        <h1 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
+          <Trash2 className="size-6" />
           Permanently Delete Account
         </h1>
       </div>
 
       {/* Permanent Deletion Notice (30 Days) */}
-      <div className="rounded-xl border border-red-500/25 bg-red-950/20 p-5 space-y-2">
+      <div className="rounded-xl border border-red-500/25 bg-red-500/10 p-5 space-y-2">
         <div className="flex items-start gap-3">
-          <AlertTriangle className="size-5 shrink-0 text-red-400 mt-0.5" />
+          <AlertTriangle className="size-5 shrink-0 text-action-delete mt-0.5" />
           <div className="space-y-1">
-            <h2 className="text-base font-semibold text-white">
+            <h2 className="text-base font-semibold text-foreground">
               Permanently Delete Account
             </h2>
-            <p className="text-sm leading-relaxed text-zinc-300">
-              Your account has been scheduled for permanent deletion in 30 days. No cancellation is permitted and you cannot log in during this period.
+            <p className="text-sm leading-relaxed text-foreground/80">
+              If you continue, your account will be permanently deleted in 30 days. This cannot be cancelled, and you will not be able to log in during this period.
             </p>
           </div>
         </div>
@@ -121,7 +121,7 @@ export default function DeleteAccountPage() {
         <Button
           type="button"
           variant="destructive"
-          className="w-full h-12 rounded-full bg-red-600 hover:bg-red-700 text-white font-semibold shadow-lg shadow-red-600/20"
+          className="w-full h-12 rounded-full bg-gradient-to-r from-red-600 to-orange-700 hover:from-red-700 hover:to-orange-800 text-white font-semibold shadow-lg shadow-red-600/20"
           onClick={handleDelete}
           disabled={isDeleting || deleteAccount.isPending}
         >
@@ -132,7 +132,7 @@ export default function DeleteAccountPage() {
             </>
           ) : (
             <>
-              <Trash2 className="mr-2 size-4" />
+              <Trash2 className="mr-2 size-4 text-white" />
               Delete Account
             </>
           )}

@@ -1,5 +1,5 @@
 // The Firebase SDK is loaded on demand (dynamic import) so it never weighs down page bundles:
-// Firestore only when a chat screen subscribes, Auth only when "Continue with Google" is tapped.
+// Firestore only when a message screen subscribes, Auth only when "Continue with Google" is tapped.
 import type { FirebaseApp } from 'firebase/app';
 import type { Firestore } from 'firebase/firestore';
 import type { Auth } from 'firebase/auth';

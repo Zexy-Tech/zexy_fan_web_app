@@ -7,9 +7,15 @@ export interface LiveSession {
   creator_username: string;
   creator_name: string;
   creator_avatar: string | null;
+  status: 'active' | 'ended';
   viewer_count: number;
-  is_paid: boolean;
-  price: number;
+  subscribers_only: boolean;
+}
+
+/** Permission to watch, issued by the API only to fans who may enter this live. */
+export interface LiveAccess {
+  livekit_url: string;
+  token: string;
 }
 
 export const liveService = {
@@ -22,4 +28,10 @@ export const liveService = {
     // Handle the standard wrapper: { success: true, data: [...] }
     return payload.data ?? payload;
   },
+
+  getLive: async (roomId: string): Promise<LiveSession> =>
+    (await apiClient.get(`/api/v1/common/live/${roomId}`)).data.data,
+
+  join: async (roomId: string): Promise<LiveAccess> =>
+    (await apiClient.post(`/api/v1/common/live/${roomId}/join`)).data.data,
 };

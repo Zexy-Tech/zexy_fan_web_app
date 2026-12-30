@@ -16,7 +16,8 @@ import { useCreatorByUsername, useCreatorContentByUsername, useCreatorProductsBy
 import { useCreatorProfileConfig } from '@/hooks/useCreatorProfile';
 import { useCreatorPlans, useMySubscriptions } from '@/hooks/useSubscriptions';
 import { useAuthContext } from '@/hooks/useAuth';
-import { cn, formatCurrency, getMediaUrl, isPublicMedia } from '@/lib/utils';
+import { useCreatorLive } from '@/hooks/useLive';
+import { cn, formatCurrency, getMediaUrl, imageUrls, isPublicMedia } from '@/lib/utils';
 import { isCreatorMemberForFan } from '@/lib/creatorMembership';
 import { queryClient } from '@/lib/queryClient';
 import { Card, CardContent } from '@/components/ui/card';
@@ -62,7 +63,6 @@ import {
   Discord,
   Quora,
 } from '@/components/ui/icons';
-import { Badge } from '@/components/ui/badge';
 
 
 interface LinkMeCreatorProfileProps {
@@ -189,6 +189,7 @@ export function LinkMeCreatorProfile({ username }: LinkMeCreatorProfileProps) {
 
   const [scrollY, setScrollY] = useState(0);
 
+  const live = useCreatorLive(creator?.id);
   const isMember = useMemo(
     () =>
       creator
@@ -310,7 +311,19 @@ export function LinkMeCreatorProfile({ username }: LinkMeCreatorProfileProps) {
                 {handle && <div className="truncate text-xs text-zinc-400">@{handle}</div>}
               </div>
             </div>
-            <div className="size-9" />
+            {live ? (
+              <button
+                type="button"
+                onClick={() => router.push(`/live/${live.room_id}`)}
+                className="flex shrink-0 items-center gap-1.5 rounded-full bg-red-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-red-700"
+                aria-label="Live now. Watch"
+              >
+                <Radio className="size-3.5" aria-hidden />
+                LIVE
+              </button>
+            ) : (
+              <div className="size-9" />
+            )}
           </div>
         </div>
       </div>
@@ -363,17 +376,19 @@ export function LinkMeCreatorProfile({ username }: LinkMeCreatorProfileProps) {
             <h1 className="text-lg font-semibold tracking-tight drop-shadow-sm">{displayName}</h1>
             {handle && <p className="mt-1 text-sm text-zinc-300">@{handle}</p>}
 
-            {config?.is_live && (
-              <Badge 
-                className="mt-4 bg-red-500 hover:bg-red-600 text-white cursor-pointer px-3 py-1.5 flex items-center gap-2 rounded-full border-none"
+            {live && (
+              <button
+                type="button"
+                className="mt-4 flex items-center gap-2 rounded-full bg-red-600 px-3 py-1.5 text-xs text-white hover:bg-red-700"
                 onClick={(e) => {
                   e.stopPropagation();
-                  router.push(`/live/${config.active_room_id}`);
+                  router.push(`/live/${live.room_id}`);
                 }}
               >
-                <Radio className="size-4" />
+                <Radio className="size-4" aria-hidden />
                 <span className="font-bold tracking-wider">LIVE NOW</span>
-              </Badge>
+                <span>Watch</span>
+              </button>
             )}
 
             {/* Subscribe / Message Button */}
@@ -399,7 +414,7 @@ export function LinkMeCreatorProfile({ username }: LinkMeCreatorProfileProps) {
                   onClick={(e) => {
                     e.stopPropagation();
                     if (creator?.id) {
-                      router.push(`/chats/${creator.id}`);
+                      router.push(`/messages/${creator.id}`);
                     }
                   }}                  className="rounded-full bg-white/10 border border-white/10 px-8 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-white/20"
                 >
@@ -447,7 +462,7 @@ export function LinkMeCreatorProfile({ username }: LinkMeCreatorProfileProps) {
       <div className="mx-auto max-w-md px-4">
         {/* Spacer so content doesn't get covered when bar appears */}
         {/* <div className={showStickyProfileBar ? 'pt-14' : 'pt-0'} /> */}
-        {/* Exclusive (big) + Public grid */}
+        {/* Media grid, newest item large */}
         <div className="space-y-4">
           <CreatorMediaBlocks
             isAuthenticated={isAuthenticated}
@@ -494,6 +509,7 @@ type MediaGridItem = {
   isSaved: boolean;
   isLocked: boolean;
   duration?: string;
+  images?: string[];
   videoSrc?: string;
   audioSrc?: string;
 };
@@ -558,11 +574,6 @@ function ExclusiveMediaGrid({
 
     const overlays = (
       <>
-      {isExclusive ? (
-        <span className="pointer-events-none absolute left-2 top-2 z-10 rounded-full bg-pink-500/90 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
-          Exclusive
-        </span>
-      ) : null}
       {!isExclusive && item.duration ? (
         <div className="pointer-events-none absolute right-1 top-1 z-10 rounded-full bg-black/50 px-2 py-0.5 text-[10px] font-semibold text-white">
           {item.duration}
@@ -716,10 +727,12 @@ function CreatorMediaBlocks({
     title: string;
     description?: string;
     price?: number;
+    category?: string;
     isProduct?: boolean;
     tags?: string[];
     isLiked?: boolean;
     isSaved?: boolean;
+    images?: string[];
     videoSrc?: string;
     audioSrc?: string;
   } | null>(null);
@@ -738,6 +751,7 @@ function CreatorMediaBlocks({
           id: String(c.id),
           contentId: c.id,
           thumbSrc: getMediaUrl(c.thumbnail_url || imageMediaUrl || c.url) || '',
+          images: imageUrls(media),
           title: c.title || 'Untitled',
           description: c.description,
           tags: Array.isArray(c.tags) ? c.tags : [],
@@ -818,7 +832,7 @@ function CreatorMediaBlocks({
       } else if (kind === 'video') {
         setPopup({ src: item.thumbSrc, title: item.title, videoSrc: item.videoSrc, contentId: item.contentId, description: item.description || undefined, tags: item.tags, isLiked: item.isLiked, isSaved: item.isSaved });
       } else {
-        setPopup({ src: item.thumbSrc, title: item.title, contentId: item.contentId, description: item.description || undefined, tags: item.tags, isLiked: item.isLiked, isSaved: item.isSaved });
+        setPopup({ src: item.thumbSrc, images: item.images, title: item.title, contentId: item.contentId, description: item.description || undefined, tags: item.tags, isLiked: item.isLiked, isSaved: item.isSaved });
       }
     });
   };
@@ -905,6 +919,7 @@ function CreatorMediaBlocks({
                       title: p.name,
                       description: p.description,
                       price: p.price,
+                      category: p.category,
                       isProduct: true,
                       isLiked: p.is_liked,
                       isSaved: p.is_saved,
@@ -913,6 +928,9 @@ function CreatorMediaBlocks({
                 }
                 className="relative aspect-square w-full overflow-hidden bg-zinc-900 p-0"
               >
+                <span className="pointer-events-none absolute left-1 top-1 z-10 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-semibold capitalize text-white">
+                  {p.category}
+                </span>
                 {p.image_urls?.[0] && (
                   <Image
                     src={getMediaUrl(p.image_urls[0]) || ''}
@@ -948,11 +966,13 @@ function CreatorMediaBlocks({
         contentId={popup?.contentId}
         title={popup?.title ?? ''}
         imageSrc={popup?.src ?? ''}
+        images={popup?.images}
         imageAlt={popup?.title ?? ''}
         videoSrc={popup?.videoSrc}
         audioSrc={popup?.audioSrc}
         description={popup?.description}
         price={popup?.price}
+        category={popup?.category}
         isProduct={popup?.isProduct}
         tags={popup?.tags}
         initialLiked={popup?.isLiked}

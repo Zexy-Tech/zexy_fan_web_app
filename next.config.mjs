@@ -1,7 +1,13 @@
+const api = new URL(process.env.NEXT_PUBLIC_API_BASE_URL || 'https://api.zexy.live');
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   async redirects() {
-    return [{ source: '/feed', destination: '/creators', permanent: false }];
+    return [
+      { source: '/feed', destination: '/creators', permanent: false },
+      // Old links and bookmarks
+      { source: '/chats/:path*', destination: '/messages/:path*', permanent: false },
+    ];
   },
   // Strict Mode remounts <Router> in dev; Next 14 clears a module-level `initialParallelRoutes`
   // map on first mount, so the remount can crash with:
@@ -13,9 +19,10 @@ const nextConfig = {
     formats: ['image/avif', 'image/webp'],
     // Optimized variants are keyed by URL; media files never change in place, so cache for a day.
     minimumCacheTTL: 86400,
+    // Only our own API and Google profile photos: an open list lets anyone use this server to resize any image
     remotePatterns: [
-      { protocol: 'https', hostname: '**' },
-      { protocol: 'http', hostname: '**' },
+      { protocol: api.protocol.slice(0, -1), hostname: api.hostname, port: api.port },
+      { protocol: 'https', hostname: '*.googleusercontent.com' },
     ],
   },
   compress: true,
@@ -38,7 +45,6 @@ const nextConfig = {
       '@tanstack/react-query',
       'axios',
       'sonner',
-      'socket.io-client',
     ],
   },
 };

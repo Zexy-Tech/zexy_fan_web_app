@@ -15,7 +15,7 @@ import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { ContentPopup } from '@/components/content-popup';
 import { Watermark } from '@/components/SecurityShield';
-import { cn, formatCurrency, formatDuration, getMediaUrl } from '@/lib/utils';
+import { cn, formatCurrency, formatDuration, getMediaUrl, imageUrls } from '@/lib/utils';
 import { useSavedContent, useSavedProducts } from '@/hooks/useContent';
 import type { Content, Product } from '@/services/feed';
 
@@ -28,9 +28,11 @@ type SavedItem = {
   title: string;
   thumbSrc: string;
   duration?: string;
+  images?: string[];
   videoSrc?: string;
   audioSrc?: string;
   price?: number;
+  category?: string;
   description?: string;
   isLiked: boolean;
   isSaved: boolean;
@@ -82,6 +84,11 @@ function SavedMediaGrid({
           onClick={() => onTileClick(item)}
           className="relative aspect-square w-full overflow-hidden bg-muted p-0"
         >
+          {item.category ? (
+            <span className="pointer-events-none absolute left-1 top-1 z-10 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-semibold capitalize text-white">
+              {item.category}
+            </span>
+          ) : null}
           {item.duration ? (
             <div className="pointer-events-none absolute right-1 top-1 z-10 rounded-full bg-black/50 px-2 py-0.5 text-[10px] font-semibold text-white">
               {item.duration}
@@ -130,12 +137,14 @@ export function SavedContentView() {
     src: string;
     title: string;
     description?: string;
+    images?: string[];
     videoSrc?: string;
     audioSrc?: string;
     isLiked: boolean;
     isSaved: boolean;
     tags?: string[];
     price?: number;
+    category?: string;
   } | null>(null);
 
   const contentTypeMap: Record<string, 'image' | 'video' | 'audio'> = {
@@ -162,6 +171,7 @@ export function SavedContentView() {
           title: p.name,
           thumbSrc: getMediaUrl(p.image_urls?.[0]) || '',
           price: p.price,
+          category: p.category,
           description: p.description,
           isLiked: p.is_liked,
           isSaved: true,
@@ -180,6 +190,7 @@ export function SavedContentView() {
           creatorUid: c.creator_uid,
           title: c.title,
           thumbSrc: getMediaUrl(thumbUrl) || '',
+          images: imageUrls(c.media),
           duration: formatDuration(c.duration_seconds),
           videoSrc: isVideo ? getMediaUrl(c.url || c.media.find(m => m.media_type === 'video')?.url) || undefined : undefined,
           audioSrc: isAudio ? getMediaUrl(c.url || c.media.find(m => m.media_type === 'audio')?.url) || undefined : undefined,
@@ -203,6 +214,7 @@ export function SavedContentView() {
       id: item.contentId,
       creatorUid: item.creatorUid,
       src: item.thumbSrc,
+      images: item.images,
       title: item.title,
       description: item.description,
       videoSrc: item.videoSrc,
@@ -211,6 +223,7 @@ export function SavedContentView() {
       isSaved: item.isSaved,
       tags: item.tags,
       price: item.price,
+      category: item.category,
     });
   };
 
@@ -277,6 +290,7 @@ export function SavedContentView() {
         onClose={() => setPopup(null)}
         title={popup?.title ?? ''}
         imageSrc={popup?.src ?? ''}
+        images={popup?.images}
         imageAlt={popup?.title ?? ''}
         videoSrc={popup?.videoSrc}
         audioSrc={popup?.audioSrc}
@@ -286,6 +300,7 @@ export function SavedContentView() {
         initialSaved={popup?.isSaved}
         tags={popup?.tags}
         price={popup?.price}
+        category={popup?.category}
         isProduct={activeTab === 'products'}
       />
     </div>

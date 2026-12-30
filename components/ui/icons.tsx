@@ -6,7 +6,7 @@ import type { ComponentProps, ComponentType, MouseEventHandler } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 // Named imports only: next.config modularizeImports maps each to its own file (no 1MB pack index).
-import { faArrowLeft, faArrowRight, faArrowUpRightFromSquare, faArrowsRotate, faAt, faBars, faBell, faBookOpen, faBookmark, faBox, faCalendar, faCheck, faCheckDouble, faChevronDown, faChevronRight, faChevronUp, faCircleCheck, faCircleExclamation, faCircleNotch, faCirclePlay, faCircleUser, faCircleXmark, faClock, faClockRotateLeft, faCoins, faComment, faCommentMedical, faCopy, faCreditCard, faCrown, faDownload, faDumbbell, faEllipsisVertical, faEnvelope, faExpand, faEye, faFaceSmile, faFileCircleQuestion, faFileLines, faFire, faFlag, faFont, faGamepad, faGear, faGenderless, faGlobe, faHeart, faImage, faIndianRupeeSign, faKey, faLaptop, faLocationDot, faLock, faMagnifyingGlass, faMagnifyingGlassMinus, faMagnifyingGlassPlus, faMars, faMessage, faMobileScreen, faMoon, faMugHot, faMusic, faPalette, faPaperPlane, faPause, faPen, faPencil, faPhone, faPlane, faPlay, faQrcode, faReceipt, faRightFromBracket, faRightToBracket, faRocket, faRotateLeft, faRotateRight, faShareNodes, faShield, faShieldHalved, faShirt, faSun, faTableCellsLarge, faTowerBroadcast, faTrashCan, faTriangleExclamation, faTrophy, faUser, faUsers, faUtensils, faVenus, faVideo, faVolumeHigh, faVolumeXmark, faWandMagicSparkles, faXmark } from '@fortawesome/free-solid-svg-icons';
+import { faArrowLeft, faArrowRight, faArrowUpRightFromSquare, faArrowsRotate, faAt, faBars, faBell, faBookOpen, faBookmark, faBox, faCalendar, faCheck, faCheckDouble, faChevronDown, faChevronRight, faChevronUp, faCircleCheck, faCircleExclamation, faCircleNotch, faCirclePlay, faCircleUser, faCircleXmark, faClock, faClockRotateLeft, faCoins, faComment, faCopy, faCreditCard, faCrown, faDownload, faDumbbell, faEllipsisVertical, faEnvelope, faEraser, faExpand, faEye, faFaceSmile, faFileCircleQuestion, faFileLines, faFire, faFlag, faFont, faGamepad, faGear, faGenderless, faGlobe, faHeart, faImage, faIndianRupeeSign, faKey, faLaptop, faLocationDot, faLock, faMagnifyingGlass, faMagnifyingGlassMinus, faMagnifyingGlassPlus, faMars, faMessage, faMobileScreen, faMoon, faMugHot, faMusic, faPalette, faPaperPlane, faPause, faPen, faPhone, faPlane, faPlay, faPlus, faQrcode, faReceipt, faRightFromBracket, faRightToBracket, faRocket, faRotateLeft, faRotateRight, faShareNodes, faShield, faShieldHalved, faShirt, faSun, faTableCellsLarge, faTowerBroadcast, faTrashCan, faTriangleExclamation, faTrophy, faUser, faUsers, faUtensils, faVenus, faVideo, faVolumeHigh, faVolumeXmark, faWandMagicSparkles, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { faBookmark as faBookmarkRegular, faHeart as faHeartRegular } from '@fortawesome/free-regular-svg-icons';
 import {
   faApple as faAppleBrand,
@@ -40,8 +40,11 @@ export type IconProps = {
 };
 export type IconComponent = ComponentType<IconProps>;
 
-/** `outline` is used until the icon is filled, matching the old stroke-icon toggle behaviour. */
-function fa(icon: IconDefinition, outline?: IconDefinition): IconComponent {
+/**
+ * `outline` is used until the icon is filled, matching the old stroke-icon toggle behaviour.
+ * `color` is the default text colour; a text-* class passed in wins (e.g. on a filled button).
+ */
+function fa(icon: IconDefinition, outline?: IconDefinition, color?: string): IconComponent {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars -- strokeWidth is a stroke-icon prop; FA glyphs ignore it
   function Icon({ className, style, size, fill, strokeWidth, ...rest }: IconProps) {
     const filled = (fill !== undefined && fill !== 'none') || /\bfill-(?!none\b)/.test(className ?? '');
@@ -49,7 +52,7 @@ function fa(icon: IconDefinition, outline?: IconDefinition): IconComponent {
       <FontAwesomeIcon
         icon={outline && !filled ? outline : icon}
         // size-6 = the previous 24px default; any size/h/w class passed in wins.
-        className={cn('size-6 shrink-0', className)}
+        className={cn('size-6 shrink-0', color, className)}
         style={size !== undefined ? { width: size, height: size, ...style } : style}
         {...rest}
       />
@@ -58,6 +61,11 @@ function fa(icon: IconDefinition, outline?: IconDefinition): IconComponent {
   Icon.displayName = `Icon(${icon.iconName})`;
   return Icon;
 }
+
+// Actions: the only icon and colour for create / edit / delete. Saved bookmarks use text-action-save.
+export const Plus = fa(faPlus, undefined, 'text-action-create');
+export const Pencil = fa(faPen, undefined, 'text-action-edit');
+export const Trash2 = fa(faTrashCan, undefined, 'text-action-delete');
 
 // UI
 export const AlertCircle = fa(faCircleExclamation);
@@ -95,6 +103,7 @@ export const Globe = fa(faGlobe);
 export const Heart = fa(faHeart, faHeartRegular);
 export const History = fa(faClockRotateLeft);
 export const Image = fa(faImage);
+export const Eraser = fa(faEraser);
 export const IndianRupee = fa(faIndianRupeeSign); // image-slash is Pro-only
 export const Key = fa(faKey);
 export const KeyRound = Key;
@@ -109,7 +118,6 @@ export const MapPin = fa(faLocationDot);
 export const Maximize = fa(faExpand);
 export const Menu = fa(faBars);
 export const MessageCircle = fa(faComment);
-export const MessagePlus = fa(faCommentMedical);
 export const MessageSquare = fa(faMessage);
 export const Moon = fa(faMoon);
 export const MoreVertical = fa(faEllipsisVertical);
@@ -117,8 +125,6 @@ export const Music = fa(faMusic);
 export const Package = fa(faBox);
 export const Palette = fa(faPalette);
 export const Pause = fa(faPause);
-export const Pencil = fa(faPencil);
-export const PenLine = fa(faPen);
 export const Phone = fa(faPhone);
 export const Plane = fa(faPlane);
 export const Play = fa(faPlay);
@@ -142,7 +148,6 @@ export const Smartphone = fa(faMobileScreen);
 export const Smile = fa(faFaceSmile);
 export const Sparkles = fa(faWandMagicSparkles);
 export const Sun = fa(faSun);
-export const Trash2 = fa(faTrashCan);
 export const Trophy = fa(faTrophy);
 export const Type = fa(faFont);
 export const User = fa(faUser);

@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils';
 import { ArrowLeft, Bell, CreditCard, LogOut, Menu, MessageCircle, User, Users, X, History, Receipt, LayoutGrid, Radio, LogIn } from '@/components/ui/icons';
 import { SignupModal } from '@/components/auth/signup-modal';
 import { NotificationBell } from '@/components/notifications/notification-bell';
+import { SubscribedLiveBar } from '@/components/live/subscribed-live-bar';
 import { ThemeSelectorGroup } from '@/components/theme-toggle';
 
 const navItems = [
@@ -17,7 +18,7 @@ const navItems = [
   { href: '/categories', label: 'Categories', icon: LayoutGrid },
   { href: '/live', label: 'Live Now', icon: Radio },
   { href: '/subscriptions', label: 'My Creators', icon: CreditCard },
-  { href: '/chats', label: 'Chats', icon: MessageCircle },
+  { href: '/messages', label: 'Messages', icon: MessageCircle },
   { href: '/notifications', label: 'Notifications', icon: Bell },
   { href: '/activity', label: 'Activity History', icon: History },
   { href: '/billing', label: 'Billing & Invoices', icon: Receipt },
@@ -151,6 +152,7 @@ export function Header() {
             </>
           )}
         </div>
+        <SubscribedLiveBar />
       </header>
 
       <div

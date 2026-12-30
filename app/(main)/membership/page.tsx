@@ -112,7 +112,7 @@ export default function MembershipPage() {
         <EmptyStatePlaceholder
           icon={CreditCard}
           title="You don't have any active subscriptions yet."
-          description="Subscribe to a creator to unlock their exclusive posts and chat with them."
+          description="Subscribe to a creator to unlock their exclusive posts and message them."
           action={{ label: 'Find creators to subscribe', href: '/creators' }}
         />
       ) : (

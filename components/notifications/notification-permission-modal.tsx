@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
+import { usePathname } from 'next/navigation';
 import {
   Bell,
   AlertCircle,
@@ -45,6 +46,7 @@ function snooze(): void {
 
 export function NotificationPermissionModal() {
   const { isAuthenticated } = useAuthContext();
+  const pathname = usePathname();
   const { enablePushNotifications, isRegistering } = usePushNotificationSetup();
 
   const [isOpen, setIsOpen] = useState(false);
@@ -129,9 +131,12 @@ export function NotificationPermissionModal() {
     setIsChecking(false);
   };
 
+  // Never over a live: it would cover the video and chat. It shows once the fan leaves the room.
+  const isVisible = isOpen && !pathname?.startsWith('/live/');
+
   // Keyboard navigation: Escape key dismisses
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isVisible) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -141,9 +146,9 @@ export function NotificationPermissionModal() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, handleDismiss]);
+  }, [isVisible, handleDismiss]);
 
-  if (!isOpen) return null;
+  if (!isVisible) return null;
 
   return (
     <div
@@ -207,7 +212,7 @@ export function NotificationPermissionModal() {
                 <div className="p-1 rounded-md bg-blue-500/10 text-blue-500 shrink-0">
                   <MessageSquare className="size-3.5" />
                 </div>
-                <span className="text-[11px] font-medium text-foreground">Chat Replies</span>
+                <span className="text-[11px] font-medium text-foreground">Message Replies</span>
               </div>
 
               <div className="flex items-center gap-2 p-2.5 rounded-xl bg-muted/60 border border-border">

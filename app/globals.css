@@ -25,6 +25,11 @@
     --input: 240 5.9% 90%;
     --ring: 271 91% 65%;
     --radius: 0.5rem;
+    /* Action icons (see components/ui/icons.tsx) */
+    --action-create: 142 72% 29%;
+    --action-edit: 271 81% 56%;
+    --action-save: 221 83% 53%;
+    --action-delete: 0 72% 51%;
   }
 
   .dark {
@@ -48,6 +53,10 @@
     --border: 240 3.7% 15.9%;
     --input: 240 3.7% 15.9%;
     --ring: 271 91% 65%;
+    --action-create: 142 69% 58%;
+    --action-edit: 270 95% 75%;
+    --action-save: 213 94% 68%;
+    --action-delete: 0 91% 71%;
   }
 }
 
@@ -61,6 +70,17 @@
 }
 
 @layer utilities {
+  /* Create / edit / delete button gradients; layered over the element's own background colour. */
+  .action-gradient-create {
+    background-image: linear-gradient(135deg, hsl(var(--action-create) / 0.3), rgb(56 189 248 / 0.25));
+  }
+  .action-gradient-edit {
+    background-image: linear-gradient(135deg, rgb(249 115 22 / 0.3), hsl(var(--action-edit) / 0.25));
+  }
+  .action-gradient-delete {
+    background-image: linear-gradient(135deg, hsl(var(--action-delete) / 0.3), rgb(255 140 0 / 0.25));
+  }
+
   /* Weight 900 comes from the separately loaded Lato Black family (app/fonts.ts). */
   .font-black {
     font-family: var(--font-lato-black), var(--font-lato), sans-serif;
@@ -141,6 +161,19 @@
   animation-duration: 1s !important;
   animation-iteration-count: infinite !important;
   animation-timing-function: linear !important;
+}
+
+/* The frame that flashes around a video while the creator is live */
+@media (prefers-reduced-motion: no-preference) {
+  .live-flash {
+    animation: live-flash 0.6s ease-in-out infinite alternate !important;
+  }
+}
+
+@keyframes live-flash {
+  to {
+    opacity: 0.15;
+  }
 }
 
 @keyframes spin {

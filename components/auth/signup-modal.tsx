@@ -194,7 +194,7 @@ export function SignupPanel({ initialView = 'start', redirectOnSuccess = '/creat
                 <span className="bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent">creators you love</span>
               </h2>
               <p className="mt-2 max-w-[300px] text-sm text-muted-foreground">
-                Exclusive posts, live sessions and 1:1 chats, all in one place.
+                Exclusive posts, live sessions and 1:1 messages, all in one place.
               </p>
             </div>
 

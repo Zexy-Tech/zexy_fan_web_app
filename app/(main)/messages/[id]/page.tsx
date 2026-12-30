@@ -4,12 +4,12 @@ import { LIMITS, clean, url } from '@/lib/validation/fields';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { toast } from '@/lib/toast';
-import { ArrowLeft, MoreVertical, Send, Smile, Trash2, Loader2, MessageCircle, IndianRupee } from '@/components/ui/icons';
+import { ArrowLeft, MoreVertical, Send, Smile, Trash2, Loader2, MessageCircle, IndianRupee, Eraser } from '@/components/ui/icons';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import dynamic from 'next/dynamic';
 import type { EmojiStyle, Theme } from 'emoji-picker-react';
-import { useMessageThread, useSendMessage, useMarkAsRead, useClearChat, useDeleteMessage } from '@/hooks/useMessages';
+import { useMessageThread, useSendMessage, useMarkAsRead, useClearThread, useDeleteMessage } from '@/hooks/useMessages';
 import { useAuthContext } from '@/hooks/useAuth';
 import { useCreatorByIdentifier } from '@/hooks/useFeed';
 import { useTheme } from '@/hooks/useTheme';
@@ -50,7 +50,7 @@ function MediaBubble({ msg, onImageClick }: { msg: Message; onImageClick: (url: 
       try {
         const { url } = await messageService.getSignedMediaUrl(msg.id);
         if (active) {
-            setSignedUrl(url);
+            setSignedUrl(getMediaUrl(url));
             setLoading(false);
         }
       } catch (err: unknown) {
@@ -118,7 +118,7 @@ function MediaBubble({ msg, onImageClick }: { msg: Message; onImageClick: (url: 
   return null;
 }
 
-export default function ChatThreadPage() {
+export default function MessageThreadPage() {
   const { push } = useRouter();
   const params = useParams();
   const rawId = url.userRef(params.id) ?? '';
@@ -131,12 +131,13 @@ export default function ChatThreadPage() {
   const { data: creator, isLoading: creatorLoading } = useCreatorByIdentifier(rawId);
   const sendMessageMutation = useSendMessage();
   const markAsReadMutation = useMarkAsRead();
-  const clearChatMutation = useClearChat();
+  const clearThreadMutation = useClearThread();
   const deleteMessageMutation = useDeleteMessage();
 
   const [draft, setDraft] = useState('');
   const [hoveredMessageId, setHoveredMessageId] = useState<number | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [confirming, setConfirming] = useState<'clear' | 'delete' | null>(null);
   const [showEmoji, setShowEmoji] = useState(false);
   const [previewImageUrl, setPreviewImageUrl] = useState<string | null>(null);
   
@@ -233,12 +234,24 @@ export default function ChatThreadPage() {
     setShowEmoji((prev) => !prev);
   };
 
-  const handleDeleteChat = () => {
+  const askToConfirm = (action: 'clear' | 'delete') => {
     setMenuOpen(false);
-    clearChatMutation.mutate({ creatorId: id }, {
+    setConfirming(action);
+  };
+
+  // Both remove every message; "delete" also leaves the now empty thread
+  const handleConfirm = () => {
+    const leave = confirming === 'delete';
+    clearThreadMutation.mutate({ creatorId: id }, {
       onSuccess: () => {
-        push('/chats');
-      }
+        setConfirming(null);
+        toast.success(leave ? 'Deleted from Messages' : 'Messages cleared');
+        if (leave) push('/messages');
+      },
+      onError: () => {
+        setConfirming(null);
+        toast.error(leave ? 'Could not delete. Please try again.' : 'Could not clear messages. Please try again.');
+      },
     });
   };
 
@@ -248,17 +261,17 @@ export default function ChatThreadPage() {
 
   const showTipsComingSoon = () => toast.message('Tips are coming soon.');
 
-  // Malformed /chats/<id>: nothing was requested (hooks are disabled for NaN) — say so instead of a blank screen.
+  // Malformed /messages/<id>: nothing was requested (hooks are disabled for NaN) — say so instead of a blank screen.
   if (!Number.isFinite(id)) {
     return (
       <div className="fixed inset-0 z-[80] h-dvh bg-background flex flex-col items-center justify-center gap-4 px-6 text-center text-foreground">
-        <p className="text-sm text-muted-foreground">Chat not found.</p>
+        <p className="text-sm text-muted-foreground">Messages not found.</p>
         <button
           type="button"
-          onClick={() => push('/chats')}
+          onClick={() => push('/messages')}
           className="rounded-full border border-border px-5 py-2 text-sm font-medium hover:bg-accent"
         >
-          Back to Chats
+          Back to Messages
         </button>
       </div>
     );
@@ -289,7 +302,7 @@ export default function ChatThreadPage() {
           <Button
             variant="ghost"
             size="icon"
-            onClick={() => push('/chats')}
+            onClick={() => push('/messages')}
             aria-label="Back"
             className="shrink-0 text-foreground hover:bg-muted"
           >
@@ -327,7 +340,7 @@ export default function ChatThreadPage() {
             <Button
               variant="ghost"
               size="icon"
-              aria-label="Chat options"
+              aria-label="Message options"
               onClick={() => setMenuOpen((v) => !v)}
               className="text-foreground hover:bg-muted"
             >
@@ -335,14 +348,23 @@ export default function ChatThreadPage() {
             </Button>
 
             {menuOpen && (
-              <div className="absolute right-0 top-10 z-30 min-w-[160px] rounded-md border border-border bg-popover p-1 shadow-lg">
+              <div className="absolute right-0 top-10 z-30 min-w-[210px] rounded-2xl border border-border bg-popover p-1 shadow-lg">
                 <button
                   type="button"
-                  className="flex w-full items-center gap-2 rounded-full px-3 py-2 text-left text-sm text-destructive hover:bg-muted"
-                  onClick={handleDeleteChat}
+                  className="flex w-full items-center gap-2 rounded-full px-3 py-2 text-left text-sm text-foreground hover:bg-muted disabled:opacity-40"
+                  onClick={() => askToConfirm('clear')}
+                  disabled={!messages?.length}
                 >
-                  <Trash2 className="size-4 shrink-0" />
-                  Delete Chat
+                  <Eraser className="size-4 shrink-0" aria-hidden />
+                  Clear messages
+                </button>
+                <button
+                  type="button"
+                  className="flex w-full items-center gap-2 rounded-full px-3 py-2 text-left text-sm text-action-delete hover:bg-muted"
+                  onClick={() => askToConfirm('delete')}
+                >
+                  <Trash2 className="size-4 shrink-0" aria-hidden />
+                  Delete from Messages
                 </button>
               </div>
             )}
@@ -371,7 +393,7 @@ export default function ChatThreadPage() {
                 <button
                   type="button"
                   onClick={() => handleDeleteMessage(msg.id)}
-                  className="mr-2 self-center text-muted-foreground hover:text-destructive"
+                  className="mr-2 self-center rounded-full p-1.5 action-gradient-delete"
                   aria-label="Delete message"
                 >
                   <Trash2 className="size-4" />
@@ -418,7 +440,7 @@ export default function ChatThreadPage() {
         }) : (
             <div className="flex-1 flex flex-col items-center justify-center py-20 opacity-40">
                 <MessageCircle className="size-12 mb-4" />
-                <p className="text-sm">Start a conversation with {partnerDisplayName}</p>
+                <p className="text-sm">Send the first message to {partnerDisplayName}</p>
             </div>
         )}
         <div ref={messagesEndRef} />
@@ -445,10 +467,10 @@ export default function ChatThreadPage() {
         <button
           type="button"
           onClick={showTipsComingSoon}
-          className="grid size-10 shrink-0 place-items-center rounded-full bg-pink-600 text-sm font-bold text-white shadow-md hover:bg-pink-500"
-          aria-label="Send tip"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-2 text-xs font-medium text-primary hover:bg-primary/20"
         >
-          <IndianRupee className="size-4" aria-hidden />
+          <IndianRupee className="size-3.5" aria-hidden />
+          Send Tip
         </button>
       </div>
 
@@ -497,10 +519,53 @@ export default function ChatThreadPage() {
         </div>
       </div>
 
+      {confirming && (
+        <dialog
+          ref={(el) => {
+            if (el && !el.open) el.showModal();
+          }}
+          onClose={() => setConfirming(null)}
+          aria-labelledby="confirm-title"
+          className="w-[calc(100%-2rem)] max-w-sm rounded-3xl border border-border bg-card p-6 text-card-foreground shadow-2xl backdrop:bg-black/60"
+        >
+          <h2 id="confirm-title" className="text-base font-semibold">
+            {confirming === 'clear' ? 'Clear messages?' : 'Delete from Messages?'}
+          </h2>
+          <p className="mt-2 text-sm text-muted-foreground">
+            {confirming === 'clear'
+              ? `This deletes all messages with ${partnerDisplayName} for both of you. This cannot be undone.`
+              : `This deletes all messages with ${partnerDisplayName} for both of you and removes them from your Messages list. This cannot be undone.`}
+          </p>
+          <div className="mt-6 flex gap-3">
+            <Button
+              variant="outline"
+              className="flex-1 rounded-full"
+              onClick={() => setConfirming(null)}
+              disabled={clearThreadMutation.isPending}
+            >
+              Cancel
+            </Button>
+            <Button
+              className="flex-1 rounded-full bg-red-600 text-white hover:bg-red-700"
+              onClick={handleConfirm}
+              disabled={clearThreadMutation.isPending}
+            >
+              {clearThreadMutation.isPending ? (
+                <Loader2 className="size-4 animate-spin" />
+              ) : confirming === 'clear' ? (
+                'Clear'
+              ) : (
+                'Delete'
+              )}
+            </Button>
+          </div>
+        </dialog>
+      )}
+
       <ImageViewer 
         open={!!previewImageUrl} 
         src={previewImageUrl || ''} 
-        alt="Chat Image"
+        alt="Message image"
         onClose={() => setPreviewImageUrl(null)}
       />
     </div>

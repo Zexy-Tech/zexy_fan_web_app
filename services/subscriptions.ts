@@ -73,13 +73,6 @@ export const subscriptionService = {
     return data;
   },
 
-  /**
-   * Cancel subscription
-   */
-  cancelSubscription: async (subscriptionId: number): Promise<void> => {
-    await apiClient.post(`/api/v1/fan/subscriptions/${subscriptionId}/cancel`);
-  },
-
   /** Join a plan. Free: there is no checkout. */
   joinPlan: async (planId: number): Promise<{ status: string; subscription_id: number }> => {
     const response = await apiClient.post(`/api/v1/fan/subscriptions/${planId}/join`);
