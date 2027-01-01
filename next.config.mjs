@@ -3,6 +3,14 @@ const api = new URL(process.env.NEXT_PUBLIC_API_BASE_URL || 'https://api.zexy.li
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   allowedDevOrigins: ['192.168.*.*'], // phones on the same Wi-Fi during development
+  headers: async () => [{
+    source: '/:path*',
+    headers: [
+      { key: 'X-Content-Type-Options', value: 'nosniff' },
+      { key: 'X-Frame-Options', value: 'DENY' },
+      { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+    ],
+  }],
   async redirects() {
     return [
       { source: '/feed', destination: '/creators', permanent: false },

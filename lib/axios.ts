@@ -1,5 +1,12 @@
 import axios from 'axios';
 import { ENV } from '@/constants/env';
+import { clearSession, getAccessToken, hasLogin, isRefused, refreshAccessToken } from '@/lib/session';
+
+declare module 'axios' {
+  interface InternalAxiosRequestConfig {
+    asGuest?: boolean;
+  }
+}
 
 // Create axios instance
 export const apiClient = axios.create({
@@ -12,9 +19,20 @@ export const apiClient = axios.create({
 
 // Request interceptor - add auth token
 apiClient.interceptors.request.use(
-  (config) => {
+  async (config) => {
     if (typeof window !== 'undefined') {
-      const token = localStorage.getItem('auth_token');
+      let token = getAccessToken();
+      // After a page load the token is gone from memory: get a new one before the first request
+      if (!token && hasLogin() && !config.url?.includes('/api/v1/auth/google')) {
+        token = await refreshAccessToken().catch((error) => {
+          if (!isRefused(error)) throw error;
+          // The login ended: carry on as a guest, so public pages and shared links still open.
+          // Pages that need a login send the visitor there themselves (app/(main)/layout.tsx).
+          if (hasLogin()) clearSession();
+          config.asGuest = true;
+          return null;
+        });
+      }
       if (token) {
         config.headers.set('Authorization', `Bearer ${token}`);
       }
@@ -29,24 +47,8 @@ apiClient.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-/** Shared by every request that gets a 401: refreshing rotates the refresh token, so a second call would fail. */
-let refreshing: Promise<string> | null = null;
-
-async function refreshAccessToken(): Promise<string> {
-  // Plain axios, so a 401 here doesn't come back through the interceptor
-  const response = await axios.post(`${ENV.API_BASE_URL}/api/v1/auth/token/refresh`, {
-    refresh_token: localStorage.getItem('refresh_token'),
-    session_token: localStorage.getItem('session_token'),
-  }, { timeout: 15000 });
-  const { access_token, refresh_token } = response.data.data ?? response.data;
-  localStorage.setItem('auth_token', access_token);
-  localStorage.setItem('refresh_token', refresh_token);
-  return access_token;
-}
-
 function endSession() {
-  ['auth_token', 'refresh_token', 'session_token', 'auth_user'].forEach((k) => localStorage.removeItem(k));
-  window.dispatchEvent(new CustomEvent('session-expired'));
+  clearSession();
   if (window.location.pathname !== '/login') window.location.href = '/login';
 }
 
@@ -74,6 +76,7 @@ apiClient.interceptors.response.use(
     // Do NOT trigger token refresh or global 401 session wipe for auth verification endpoints or delete profile
     const isAuthOrDeleteEndpoint =
       originalRequest?.url?.includes('/api/v1/auth/google') ||
+      originalRequest?.url?.includes('/api/v1/auth/token/refresh') ||
       (originalRequest?.url?.includes('/api/v1/common/profile') && originalRequest?.method?.toLowerCase() === 'delete');
 
     if (isAuthOrDeleteEndpoint) {
@@ -84,19 +87,17 @@ apiClient.interceptors.response.use(
     const deactivated = status === 403 && String(error.response?.data?.message ?? '').startsWith('AUTH_005');
     if (deactivated) endSession();
 
-    if (status === 401) {
-      if (originalRequest._retry || !localStorage.getItem('refresh_token') || !localStorage.getItem('session_token')) {
+    if (status === 401 && !originalRequest.asGuest) {
+      if (originalRequest._retry || !hasLogin()) {
         endSession();
         return Promise.reject(error);
       }
       originalRequest._retry = true;
       try {
-        refreshing ??= refreshAccessToken().finally(() => { refreshing = null; });
-        await refreshing;
+        await refreshAccessToken();
       } catch (refreshError) {
         // Only a refusal by the server ends the session; offline or a 5xx must not log anyone out
-        const refused = axios.isAxiosError(refreshError) ? refreshError.response?.status : undefined;
-        if (refused && refused < 500 && refused !== 429) endSession();
+        if (isRefused(refreshError)) endSession();
         return Promise.reject(refreshError);
       }
       return apiClient(originalRequest); // the request interceptor adds the new token

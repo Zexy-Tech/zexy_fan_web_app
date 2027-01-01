@@ -49,9 +49,9 @@ export interface Thread {
 // ============================================================================
 
 export const messageService = {
-  /** Latest Message per thread (API: GET fan/messages/threads). */
+  /** Latest Message per thread (API: GET common/messages/threads). */
   getThreads: async (): Promise<Message[]> => {
-    const response = await apiClient.get('/api/v1/fan/messages/threads');
+    const response = await apiClient.get('/api/v1/common/messages/threads');
     return response.data.data;
   },
 
@@ -59,7 +59,7 @@ export const messageService = {
    * Get message thread with a creator
    */
   getThread: async (creatorId: number): Promise<Message[]> => {
-    const response = await apiClient.get(`/api/v1/fan/messages/thread/${creatorId}`);
+    const response = await apiClient.get(`/api/v1/common/messages/thread/${creatorId}`);
     return response.data.data;
   },
 
@@ -67,7 +67,7 @@ export const messageService = {
    * Send text message
    */
   sendMessage: async (creatorId: number, body: string): Promise<Message> => {
-    const response = await apiClient.post('/api/v1/fan/messages/send', {
+    const response = await apiClient.post('/api/v1/common/messages', {
       receiver_uid: creatorId,
       body,
     });
@@ -85,14 +85,14 @@ export const messageService = {
    * Delete specific message
    */
   deleteMessage: async (messageId: number): Promise<void> => {
-    await apiClient.delete(`/api/v1/fan/messages/${messageId}`);
+    await apiClient.delete(`/api/v1/common/messages/${messageId}`);
   },
 
   /**
    * Clear all messages with a creator
    */
   clearThread: async (creatorId: number): Promise<void> => {
-    await apiClient.delete(`/api/v1/fan/messages/thread/${creatorId}`);
+    await apiClient.delete(`/api/v1/common/messages/thread/${creatorId}`);
   },
 
   /** Signed URL for rendering protected media in a message bubble. */

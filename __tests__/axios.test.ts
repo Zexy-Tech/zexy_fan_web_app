@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import axios, { AxiosError, type InternalAxiosRequestConfig } from 'axios';
 import { apiClient } from '@/lib/axios';
+import { setAccessToken } from '@/lib/session';
 
 let seen: InternalAxiosRequestConfig | undefined;
 apiClient.defaults.adapter = async (config) => {
@@ -8,11 +9,11 @@ apiClient.defaults.adapter = async (config) => {
   return { data: { success: true, data: 'ok' }, status: 200, statusText: 'OK', headers: {}, config };
 };
 
-beforeEach(() => { seen = undefined; localStorage.clear(); });
+beforeEach(() => { seen = undefined; localStorage.clear(); setAccessToken(null); });
 
 describe('apiClient request interceptor', () => {
-  it('attaches the stored bearer token', async () => {
-    localStorage.setItem('auth_token', 'tok123');
+  it('attaches the access token', async () => {
+    setAccessToken('tok123');
     await apiClient.get('/api/v1/users/me');
     expect(seen?.headers.get('Authorization')).toBe('Bearer tok123');
   });
@@ -40,8 +41,8 @@ describe('apiClient session handling', () => {
     Promise.reject(new AxiosError('x', undefined, config, undefined, {
       data: { success: false, message }, status, statusText: '', headers: {}, config,
     }));
-  const login = () => ['auth_token', 'refresh_token', 'session_token'].forEach((k) => localStorage.setItem(k, 'old'));
-  const loggedIn = () => localStorage.getItem('refresh_token') !== null;
+  const login = () => { localStorage.setItem('auth_user', '{}'); setAccessToken('old'); };
+  const loggedIn = () => localStorage.getItem('auth_user') !== null;
 
   beforeEach(() => { window.history.pushState({}, '', '/login'); login(); });
   afterEach(() => vi.restoreAllMocks());
@@ -56,7 +57,7 @@ describe('apiClient session handling', () => {
   });
 
   it('parallel 401s share one refresh and are retried with the new token', async () => {
-    const post = vi.spyOn(axios, 'post').mockResolvedValue({ data: { data: { access_token: 'new', refresh_token: 'r2' } } });
+    const post = vi.spyOn(axios, 'post').mockResolvedValue({ data: { data: { access_token: 'new' } } });
     apiClient.defaults.adapter = async (config) =>
       config.headers.get('Authorization') === 'Bearer new'
         ? { data: { success: true, data: 'ok' }, status: 200, statusText: 'OK', headers: {}, config }
@@ -77,10 +78,40 @@ describe('apiClient session handling', () => {
   });
 
   it('a request that is still 401 after a refresh gives up instead of looping', async () => {
-    const post = vi.spyOn(axios, 'post').mockResolvedValue({ data: { data: { access_token: 'new', refresh_token: 'r2' } } });
+    const post = vi.spyOn(axios, 'post').mockResolvedValue({ data: { data: { access_token: 'new' } } });
     apiClient.defaults.adapter = (c) => fail(c, 401);
     await expect(apiClient.get('/x')).rejects.toBeTruthy();
     expect(post).toHaveBeenCalledTimes(1);
     expect(loggedIn()).toBe(false);
+  });
+
+  it('after a reload the first request gets a token through the cookie and moves an old login into it', async () => {
+    setAccessToken(null);
+    localStorage.setItem('refresh_token', 'r');
+    localStorage.setItem('session_token', 's');
+    const post = vi.spyOn(axios, 'post').mockResolvedValue({ data: { data: { access_token: 'new' } } });
+    apiClient.defaults.adapter = async (config) => { seen = config; return { data: {}, status: 200, statusText: '', headers: {}, config }; };
+    await Promise.all([apiClient.get('/a'), apiClient.get('/b')]);
+    expect(seen?.headers.get('Authorization')).toBe('Bearer new');
+    expect(post).toHaveBeenCalledTimes(1);
+    expect(post.mock.calls[0].slice(1)).toMatchObject([{ app: 'fan', refresh_token: 'r', session_token: 's' }, { withCredentials: true }]);
+    expect(localStorage.getItem('refresh_token')).toBeNull();
+  });
+
+  it('a login that ended opens public pages as a guest', async () => {
+    setAccessToken(null);
+    vi.spyOn(axios, 'post').mockImplementation(() => fail({} as InternalAxiosRequestConfig, 401));
+    apiClient.defaults.adapter = async (config) => { seen = config; return { data: {}, status: 200, statusText: '', headers: {}, config }; };
+    await apiClient.get('/api/v1/fan/creators/a');
+    expect(seen?.headers.get('Authorization')).toBeFalsy();
+    expect(loggedIn()).toBe(false);
+    // The page's own requests for the old login fail quietly instead of sending the visitor to /login
+    const onEnd = vi.fn();
+    localStorage.setItem('auth_user', '{}');
+    window.addEventListener('session-expired', onEnd);
+    apiClient.defaults.adapter = (c) => fail(c, 401);
+    await Promise.allSettled([apiClient.get('/a'), apiClient.get('/b')]);
+    expect(onEnd).toHaveBeenCalledTimes(1);
+    window.removeEventListener('session-expired', onEnd);
   });
 });

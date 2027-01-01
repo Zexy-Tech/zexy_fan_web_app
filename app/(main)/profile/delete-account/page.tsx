@@ -8,20 +8,7 @@ import { toast } from '@/lib/toast';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useAuthContext, useDeleteAccount } from '@/hooks/useAuth';
-
-function getAxiosErrorMessage(error: unknown, fallback: string): string {
-  if (typeof error === 'object' && error !== null && 'response' in error) {
-    const r = (error as { response?: { data?: { error?: { message?: string }; message?: string } } }).response?.data;
-    const m = r?.error?.message ?? r?.message;
-    if (typeof m === 'string' && m.length > 0) {
-      const parts = m.split(' - ');
-      if (parts.length >= 3) return parts.slice(2).join(' - ');
-      return m;
-    }
-  }
-  if (error instanceof Error) return error.message;
-  return fallback;
-}
+import { getAxiosErrorMessage } from '@/lib/utils';
 
 export default function DeleteAccountPage() {
   const router = useRouter();
@@ -69,15 +56,7 @@ export default function DeleteAccountPage() {
   };
 
   const handleConfirmOk = () => {
-    try {
-      logout();
-    } finally {
-      localStorage.removeItem('auth_token');
-      localStorage.removeItem('refresh_token');
-      localStorage.removeItem('session_token');
-      localStorage.removeItem('auth_user');
-      router.push('/login');
-    }
+    logout();
   };
 
   return (

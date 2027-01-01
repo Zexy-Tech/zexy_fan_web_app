@@ -16,29 +16,19 @@ export function useFanCommonProfile() {
 
 export function useUpdateFanCommonProfile() {
   const queryClient = useQueryClient();
-  const { user, login, token, refreshToken, sessionToken } = useAuthContext();
+  const { updateUser } = useAuthContext();
 
   return useMutation({
     mutationFn: (payload: UpdateCommonProfilePayload) => commonProfileService.updateProfile(payload),
     onSuccess: (data: FanCommonProfile) => {
       void queryClient.invalidateQueries({ queryKey: ['common', 'profile'] });
-      if (user && token) {
-        login(
-          {
-            access_token: token,
-            refresh_token: refreshToken ?? undefined,
-            session_token: sessionToken ?? undefined,
-          },
-          {
-            ...user,
-            name: data.name,
-            username: data.username,
-            mobile: data.mobile,
-            avatar: data.avatar,
-            has_completed_onboarding: data.has_completed_onboarding ?? user.has_completed_onboarding,
-          }
-        );
-      }
+      updateUser({
+        name: data.name,
+        username: data.username,
+        mobile: data.mobile,
+        avatar: data.avatar,
+        ...(data.has_completed_onboarding != null && { has_completed_onboarding: data.has_completed_onboarding }),
+      });
     },
   });
 }

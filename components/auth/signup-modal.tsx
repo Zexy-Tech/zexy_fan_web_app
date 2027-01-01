@@ -25,6 +25,7 @@ import { cn } from '@/lib/utils';
 import { useAuthContext } from '@/hooks/useAuth';
 import { authService, User, AuthTokens } from '@/services/auth';
 import { hasAllMandatoryDetails } from '@/lib/mockAuth';
+import { getAccessToken, setAccessToken } from '@/lib/session';
 import { signInWithGoogle, preloadGoogleSignIn } from '@/lib/firebase';
 import { check, clean, dobBounds } from '@/lib/validation/fields';
 
@@ -33,7 +34,6 @@ import { check, clean, dobBounds } from '@/lib/validation/fields';
 // SignupPanel is the card itself: the /login page shows it inline, SignupModal shows it as a popup.
 type ModalView = 'start' | 'complete_profile';
 type GenderOption = 'male' | 'female' | 'other';
-type Tokens = { access_token: string; refresh_token?: string; session_token?: string };
 
 const PERKS = [
   { Icon: Lock, label: 'Exclusive drops' },
@@ -74,15 +74,14 @@ export function SignupPanel({ initialView = 'start', redirectOnSuccess = '/creat
   const [city, setCity] = useState('');
   const [dob, setDob] = useState('');
   const [gender, setGender] = useState<GenderOption | ''>('');
-  const [pendingTokens, setPendingTokens] = useState<Tokens | null>(null);
 
   // Warm the Google sign-in SDK so the popup opens right on tap (see preloadGoogleSignIn).
   useEffect(preloadGoogleSignIn, []);
 
   const dobLimits = dobBounds();
 
-  const finishLogin = (userData: User, tokens: Tokens, msg: string) => {
-    login(tokens, userData);
+  const finishLogin = (userData: User, msg: string) => {
+    login(getAccessToken() ?? '', userData);
     toast.success(msg);
     onClose?.();
     if (redirectOnSuccess) router.push(redirectOnSuccess);
@@ -90,21 +89,12 @@ export function SignupPanel({ initialView = 'start', redirectOnSuccess = '/creat
 
   /** After Google: store tokens, then finish or ask for missing details. */
   const afterAuth = async (tokenData: AuthTokens) => {
-    const tokens: Tokens = {
-      access_token: tokenData.access_token,
-      refresh_token: tokenData.refresh_token,
-      session_token: tokenData.session_token,
-    };
-    localStorage.setItem('auth_token', tokens.access_token);
-    if (tokens.refresh_token) localStorage.setItem('refresh_token', tokens.refresh_token);
-    if (tokens.session_token) localStorage.setItem('session_token', tokens.session_token);
-
+    setAccessToken(tokenData.access_token);
     const me = await authService.getMe();
     if (me.has_completed_onboarding && hasAllMandatoryDetails(me)) {
-      finishLogin(me, tokens, `Welcome back, ${me.name || me.username || 'Fan'}!`);
+      finishLogin(me, `Welcome back, ${me.name || me.username || 'Fan'}!`);
       return;
     }
-    setPendingTokens(tokens);
     setName(me.name || '');
     setMobile(me.mobile ? me.mobile.replace(/\D/g, '').slice(-10) : '');
     setCity(me.city || '');
@@ -152,12 +142,7 @@ export function SignupPanel({ initialView = 'start', redirectOnSuccess = '/creat
         date_of_birth: dob,
         gender,
       });
-      const tokens = pendingTokens || {
-        access_token: localStorage.getItem('auth_token') || '',
-        refresh_token: localStorage.getItem('refresh_token') || undefined,
-        session_token: localStorage.getItem('session_token') || undefined,
-      };
-      finishLogin(updatedUser, tokens, 'Registration complete! Welcome to Zexy.');
+      finishLogin(updatedUser, 'Registration complete! Welcome to Zexy.');
     } catch (err) {
       toast.error(errMsg(err, 'Failed to complete profile. Please try again.'));
     } finally {

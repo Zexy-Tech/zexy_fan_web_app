@@ -7,6 +7,7 @@ import { toast } from '@/lib/toast';
 import { commonProfileService } from '@/services/commonProfile';
 import { RoleSwitchConfirmationModal } from '@/components/profile/role-switch-confirmation-modal';
 import { useAuthContext } from '@/hooks/useAuth';
+import { getAxiosErrorMessage } from '@/lib/utils';
 
 export default function SwitchToCreatorPage() {
   const router = useRouter();
@@ -23,7 +24,7 @@ export default function SwitchToCreatorPage() {
       logout();
       router.push('/switch-success');
     } catch (error: unknown) {
-      const message = error instanceof Error ? (error as { response?: { data?: { error?: { message?: string } } } }).response?.data?.error?.message || error.message : 'Failed to switch to creator';
+      const message = getAxiosErrorMessage(error, 'Failed to switch to creator');
       toast.error(message);
     } finally {
       setIsLoading(false);
@@ -39,17 +40,6 @@ export default function SwitchToCreatorPage() {
           A Creator is a user who creates and shares content on the platform to engage, entertain, educate, or influence
           their audience. Creators can grow followers, receive support from fans, and build their personal brand.
         </p>
-      </section>
-
-      <section className="space-y-2">
-        <h2 className="text-sm font-semibold text-foreground">Q. Top Five Creators on Our Platform?</h2>
-        <ul className="list-inside list-disc space-y-1.5 text-sm leading-relaxed text-muted-foreground">
-          <li>Aarav Sharma</li>
-          <li>Priya Verma</li>
-          <li>Rohan Mehta</li>
-          <li>Neha Kapoor</li>
-          <li>Kunal Singh</li>
-        </ul>
       </section>
 
       <section className="space-y-2">

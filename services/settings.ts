@@ -1,4 +1,5 @@
 import { apiClient } from '@/lib/axios';
+import { hasLogin } from '@/lib/session';
 
 export interface UserSettings {
   user_id: number;
@@ -13,9 +14,7 @@ export interface UpdateUserSettingsPayload {
 
 export const settingsService = {
   getSettings: async (): Promise<UserSettings | null> => {
-    if (typeof window === 'undefined') return null;
-    const token = localStorage.getItem('auth_token');
-    if (!token) return null;
+    if (!hasLogin()) return null;
 
     try {
       const response = await apiClient.get<UserSettings | { success: boolean; data: UserSettings }>(
@@ -29,9 +28,7 @@ export const settingsService = {
   },
 
   updateSettings: async (payload: UpdateUserSettingsPayload): Promise<UserSettings | null> => {
-    if (typeof window === 'undefined') return null;
-    const token = localStorage.getItem('auth_token');
-    if (!token) return null;
+    if (!hasLogin()) return null;
 
     try {
       const response = await apiClient.patch<UserSettings | { success: boolean; data: UserSettings }>(

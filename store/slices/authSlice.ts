@@ -18,48 +18,19 @@ export interface User {
 
 interface AuthState {
   user: User | null;
-  token: string | null;
-  refreshToken: string | null;
-  sessionToken: string | null;
   isLoading: boolean;
 }
 
-const initialState: AuthState = {
-  user: null,
-  token: null,
-  refreshToken: null,
-  sessionToken: null,
-  isLoading: true,
-};
+const initialState: AuthState = { user: null, isLoading: true };
 
 const authSlice = createSlice({
   name: 'auth',
   initialState,
   reducers: {
-    setAuth: (state, action: PayloadAction<{ user: User; token: string; refreshToken?: string; sessionToken?: string }>) => {
-      state.user = action.payload.user;
-      state.token = action.payload.token;
-      state.refreshToken = action.payload.refreshToken || null;
-      state.sessionToken = action.payload.sessionToken || null;
-      state.isLoading = false;
-    },
-    updateUser: (state, action: PayloadAction<Partial<User>>) => {
-      if (state.user) {
-        state.user = { ...state.user, ...action.payload };
-      }
-    },
-    clearAuth: (state) => {
-      state.user = null;
-      state.token = null;
-      state.refreshToken = null;
-      state.sessionToken = null;
-      state.isLoading = false;
-    },
-    setLoading: (state, action: PayloadAction<boolean>) => {
-      state.isLoading = action.payload;
-    },
+    setAuth: (_state, action: PayloadAction<User>) => ({ user: action.payload, isLoading: false }),
+    clearAuth: () => ({ user: null, isLoading: false }),
   },
 });
 
-export const { setAuth,  clearAuth, setLoading } = authSlice.actions;
+export const { setAuth, clearAuth } = authSlice.actions;
 export default authSlice.reducer;

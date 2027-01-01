@@ -8,9 +8,7 @@ import { sleep } from '@/lib/utils';
 
 /** Same contract as zexy_api TokenResponse — do not use onboarding_step || n (0 is valid). Prefer ??. */
 export interface AuthTokens {
-  access_token: string;
-  refresh_token: string;
-  session_token: string;
+  access_token: string; // the refresh token comes as an HttpOnly cookie
   is_new_user: boolean;
   onboarding_step: number;
 }
@@ -69,8 +67,8 @@ export const authService = {
   /** The only login: logs in a known Google account, otherwise signs it up. */
   google: async (idToken: string): Promise<AuthTokens> => {
     const response = await apiClient.post('/api/v1/auth/google', {
-      id_token: idToken, app: 'fan', device_name: 'web',
-    });
+      id_token: idToken, app: 'fan', device_name: 'web', cookie: true,
+    }, { withCredentials: true });
     return response.data?.data ?? response.data;
   },
 
@@ -113,14 +111,14 @@ export const authService = {
       return;
     }
 
-    await apiClient.post('/api/v1/sessions/logout');
+    await apiClient.post('/api/v1/sessions/logout', null, { withCredentials: true }); // also drops the cookie
   },
 
   /**
    * Delete the authenticated account with a 1-month (30-day) permanent deletion.
    * Calls DELETE /api/v1/common/profile.
    */
-  deleteAccount: async (payload?: { token?: string }): Promise<DeleteAccountResponse> => {
+  deleteAccount: async (): Promise<DeleteAccountResponse> => {
     if (ENV.IS_MOCK) {
       await sleep(500);
       return {
@@ -133,12 +131,6 @@ export const authService = {
       };
     }
 
-    const headers: Record<string, string> = {};
-    const token = payload?.token || (typeof window !== 'undefined' ? localStorage.getItem('auth_token') : null);
-    if (token) {
-      headers['Authorization'] = `Bearer ${token}`;
-    }
-
     const response = await apiClient.delete<{
       success: boolean;
       data: {
@@ -149,9 +141,7 @@ export const authService = {
         can_cancel?: boolean;
       };
       message?: string;
-    }>('/api/v1/common/profile', {
-      headers,
-    });
+    }>('/api/v1/common/profile');
 
     const result = response.data?.data || response.data;
     return {

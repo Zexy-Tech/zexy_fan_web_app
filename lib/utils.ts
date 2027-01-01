@@ -73,3 +73,18 @@ export function getMediaUrl(path: string | null | undefined): string | null {
   const cleanPath = path.startsWith('/') ? path : `/${path}`;
   return `${baseUrl}${cleanPath}`;
 }
+
+/** The text of an API error, which arrives as "CODE - STATUS - text". */
+export function getAxiosErrorMessage(error: unknown, fallback: string): string {
+  if (typeof error === 'object' && error !== null && 'response' in error) {
+    const r = (error as { response?: { data?: { error?: { message?: string }; message?: string } } }).response?.data;
+    const m = r?.error?.message ?? r?.message;
+    if (typeof m === 'string' && m.length > 0) {
+      const parts = m.split(' - ');
+      if (parts.length >= 3) return parts.slice(2).join(' - ');
+      return m;
+    }
+  }
+  if (error instanceof Error) return error.message;
+  return fallback;
+}

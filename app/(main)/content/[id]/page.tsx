@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Loader2, ArrowLeft, Heart, Bookmark, Lock, MessageCircle, Share2 } from '@/components/ui/icons';
 import { formatDate, cn, getMediaUrl, imageUrls } from '@/lib/utils';
+import { shareLink } from '@/lib/share';
 import { toUserCode } from '@/lib/userCode';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -147,7 +148,13 @@ export default function ContentDetailPage() {
 
             <div className="flex-1" />
 
-            <Button variant="ghost" size="icon" className="hover:bg-accent/50">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="hover:bg-accent/50"
+              aria-label="Share"
+              onClick={() => shareLink(`/content/${content.id}`, content.title)}
+            >
               <Share2 className="size-5" />
             </Button>
           </div>

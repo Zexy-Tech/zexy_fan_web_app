@@ -17,9 +17,10 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated && !guestAllowed) {
-      router.push('/login');
+      // A shared link must still open its page after logging in
+      router.replace(`/login?next=${encodeURIComponent(pathname ?? '/')}`);
     }
-  }, [isAuthenticated, isLoading, guestAllowed, router]);
+  }, [isAuthenticated, isLoading, guestAllowed, pathname, router]);
 
   if (isLoading) {
     return (

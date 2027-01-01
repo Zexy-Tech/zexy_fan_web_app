@@ -11,6 +11,7 @@ import { getFirestoreDb } from '@/lib/firebase';
 export function subscribeToMessageRelay(
   currentUid: number,
   onPing: () => void,
+  onConnected?: (connected: boolean) => void,
   onError?: (error: Error) => void
 ): Unsubscribe {
   let unsub: Unsubscribe | null = null;
@@ -25,11 +26,13 @@ export function subscribeToMessageRelay(
           // The first snapshot is the current state, not a change — the queries already loaded from the API.
           if (first) {
             first = false;
+            onConnected?.(true);
             return;
           }
           onPing();
         },
         (error) => {
+          onConnected?.(false);
           if (onError) onError(error);
           else console.warn('[MessageRelay] listener error:', error);
         }

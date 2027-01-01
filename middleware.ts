@@ -11,7 +11,7 @@ export function middleware(request: NextRequest) {
     pathname.startsWith('/api') ||
     pathname.startsWith('/static') ||
     pathname === '/desktop-block' ||
-    pathname.includes('.') // common assets like favicon.ico, images
+    (pathname.includes('.') && !pathname.startsWith('/creator/')) // assets like favicon.ico; usernames may have dots
   ) {
     return NextResponse.next();
   }
@@ -24,12 +24,13 @@ export function middleware(request: NextRequest) {
   // We can't check touch points on server, but standard mobile UA check covers most.
   // Tablet check usually included in the mobile pattern above.
 
-  // 3. Block Desktop: If NOT identified as mobile/tablet, redirect to block page
+  // 3. Block Desktop: If NOT identified as mobile/tablet, show the block page
   // ALLOW_DESKTOP=true (e.g. in .env.local) disables the lock for local testing.
   if (!isMobileUA && process.env.ALLOW_DESKTOP !== 'true') {
     const url = request.nextUrl.clone();
     url.pathname = '/desktop-block';
-    return NextResponse.redirect(url);
+    // Rewrite, not redirect: a shared link stays in the address bar, ready to be sent to a phone
+    return NextResponse.rewrite(url);
   }
 
   return NextResponse.next();

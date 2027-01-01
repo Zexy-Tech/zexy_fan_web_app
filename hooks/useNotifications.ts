@@ -35,7 +35,7 @@ export function useUnreadNotificationsCount() {
     queryKey: NOTIFICATION_KEYS.unreadCount,
     queryFn: () => notificationService.getUnreadCount(),
     enabled: Boolean(isAuthenticated),
-    refetchInterval: 30000, // Poll every 30 seconds
+    refetchInterval: 60000, // a push received while the app is open refreshes it at once
     staleTime: 10000,
   });
 }
@@ -62,7 +62,6 @@ export function useMarkNotificationRead() {
   return useMutation({
     mutationFn: (notificationId: number) => notificationService.markAsRead(notificationId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: NOTIFICATION_KEYS.unreadCount });
       queryClient.invalidateQueries({ queryKey: NOTIFICATION_KEYS.all });
     },
   });
@@ -74,7 +73,6 @@ export function useMarkAllNotificationsRead() {
   return useMutation({
     mutationFn: () => notificationService.markAllAsRead(),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: NOTIFICATION_KEYS.unreadCount });
       queryClient.invalidateQueries({ queryKey: NOTIFICATION_KEYS.all });
       toast.success('All notifications marked as read');
     },
@@ -90,7 +88,6 @@ export function useDeleteNotification() {
   return useMutation({
     mutationFn: (notificationId: number) => notificationService.deleteNotification(notificationId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: NOTIFICATION_KEYS.unreadCount });
       queryClient.invalidateQueries({ queryKey: NOTIFICATION_KEYS.all });
     },
     onError: () => {
@@ -199,7 +196,6 @@ export function usePushNotificationSetup() {
 
       const unsub = await onForegroundMessageListener((payload) => {
         // Invalidate unread queries immediately
-        queryClient.invalidateQueries({ queryKey: NOTIFICATION_KEYS.unreadCount });
         queryClient.invalidateQueries({ queryKey: NOTIFICATION_KEYS.all });
 
         const title = payload.notification?.title || payload.data?.title || 'New Notification';
