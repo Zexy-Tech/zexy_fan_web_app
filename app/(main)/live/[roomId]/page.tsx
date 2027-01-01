@@ -7,6 +7,7 @@ import { clean, url } from '@/lib/validation/fields';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Loader2, Lock, Radio, Send, Users, VolumeX, X } from '@/components/ui/icons';
+import { ReportButton } from '@/components/report-button';
 import { Watermark } from '@/components/SecurityShield';
 import { useLive } from '@/hooks/useLive';
 import { useWatchLive, type WatchState } from '@/hooks/useWatchLive';
@@ -126,6 +127,11 @@ export default function LiveRoomPage() {
             <div className="text-white drop-shadow">
               <h1 className="text-sm font-semibold truncate">{live.creator_name || `@${live.creator_username}`}</h1>
               {live.creator_name && <p className="text-xs text-zinc-300">@{live.creator_username}</p>}
+              <ReportButton
+                target={{ target_type: 'user', target_id: live.creator_uid }}
+                label="Report"
+                className="mt-1 flex items-center gap-1.5 rounded-full bg-black/50 px-3 py-2 text-xs backdrop-blur-md hover:bg-black/70"
+              />
             </div>
           )}
         </div>
