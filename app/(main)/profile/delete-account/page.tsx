@@ -89,7 +89,7 @@ export default function DeleteAccountPage() {
               Permanently Delete Account
             </h2>
             <p className="text-sm leading-relaxed text-foreground/80">
-              If you continue, your account will be permanently deleted in 30 days. This cannot be cancelled, and you will not be able to log in during this period.
+              If you continue, your account will be permanently deleted in 30 days. This cannot be cancelled, and you will not be able to log in during this period. Indian law requires us to keep your name, username, email, mobile number and last login details for 180 days, and we erase them after that.
             </p>
           </div>
         </div>

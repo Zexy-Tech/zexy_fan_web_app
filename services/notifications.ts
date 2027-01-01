@@ -26,18 +26,13 @@ export interface RegisterDevicePayload {
 
 export interface NotificationPreferences {
   push_enabled: boolean;
-  telegram_enabled: boolean;
-  email_enabled: boolean;
   announcements_enabled: boolean;
   content_updates_enabled: boolean;
   live_alerts_enabled: boolean;
   message_notifications_enabled: boolean;
   subscription_reminders_enabled: boolean;
-  promotional_enabled: boolean;
   fcm_token?: string | null;
-  telegram_chat_id?: string | null;
   permission_status?: string | null;
-  permission_updated_at?: string | null;
 }
 
 export interface CreatorSummary {
@@ -53,9 +48,7 @@ export interface FanNotificationItem {
   title: string;
   message: string;
   action_url?: string | null;
-  reference_id?: number | null;
   reference_type?: string | null;
-  extra_data?: Record<string, unknown> | null;
   creator?: CreatorSummary | null;
   is_read: boolean;
   created_at: string;
